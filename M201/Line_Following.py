@@ -31,3 +31,21 @@ IR_4 = Pin(21, Pin.IN) #GPIO Pin: 21, Physical Pin: 27, (Far Left Sensor)
 L_Motor = Motor(dirPin=4, PWMPin=5)
 R_Motor = Motor(dirPin=7, PWMPin=6)
 
+L_Motor.Forward(100)
+R_Motor.Reverse(100)
+
+loops = 5
+while loops > 0:
+    loops -=1
+    print("IR_1 Value:", IR_1.value())
+    print("IR_2 Value:", IR_2.value())
+    print("IR_3 Value:", IR_3.value())
+    print("IR_4 Value:", IR_4.value())
+
+    sleep(0.5)
+    
+L_Motor.off()
+R_Motor.off()
+sleep(2)
+
+
