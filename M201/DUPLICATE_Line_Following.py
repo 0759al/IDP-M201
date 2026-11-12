@@ -207,7 +207,7 @@ def master_line_following():
         L_Motor.Reverse(5)
         R_Motor.Forward(50)
 
-        sleep(2.8)  # CALIBRATE for approximately 90 degrees
+        sleep(3)  # CALIBRATE for approximately 90 degrees
 
         stop()
         sleep(0.1)
@@ -221,6 +221,49 @@ def master_line_following():
 
         print("Turn completed")
 
+    def turn_right_90():
+
+        print("Performing 90 degree right turn")
+
+        # Rotate right
+        L_Motor.Forward(50)
+        R_Motor.Reverse(5)
+
+        sleep(3)  # CALIBRATE for approximately 90 degrees
+
+        stop()
+        sleep(0.1)
+
+        # Move forward to clear original junction
+        forward()
+        sleep(0.1)
+
+        stop()
+        sleep(0.1)
+
+        print("Turn completed")
+
+    def turn_around():
+        
+        print("Performing 180 degree turn")
+
+        # Rotate right for 180 degrees
+        L_Motor.Forward(30)
+        R_Motor.Reverse(30)
+
+        sleep(5.6)  # CALIBRATE for approximately 180 degrees
+
+        stop()
+        sleep(0.1)
+
+        # Move forward to clear original junction
+        forward()
+        sleep(0.1)
+
+        stop()
+        sleep(0.1)
+
+        print("Turn completed")
 
     # ----------------------------------
     # 9. Main line-following loop
@@ -266,8 +309,12 @@ def master_line_following():
 
                         # Stop completely after junction 4
                         if counter == 4:
-
                             stop()
+                            sleep(0.2)
+                            turn_left_90()
+                            turn_right_90()
+                            turn_around()
+                            
                             print("Junction 4 reached.")
                             print("Robot has stopped.")
                             break
