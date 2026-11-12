@@ -295,7 +295,7 @@ def master_line_following():
                     if counter == 6:
                             # Final junction
                             stop()
-                            sleep(100)
+                            sleep(100) #CAUTION: WORKAROUND FOR NOW, BECAUSE THE RETURN/BREAK ABOVE ISN'T WORKING CONSISTENTLY
                             break
 
                     if counter in turn_at_counts:
