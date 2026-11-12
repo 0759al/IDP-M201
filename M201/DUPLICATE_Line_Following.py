@@ -1,55 +1,3 @@
-# from machine import Pin, PWM
-# from utime import sleep
-
-# #Motor class from intro code: https://github.com/CambridgeEngineering/PartIB-Integrated-Design-Project/blob/main/sw/test_motor.py
-# class Motor:
-#     def __init__(self, dirPin, PWMPin):
-#         self.mDir = Pin(dirPin, Pin.OUT)  # set motor direction pin
-#         self.pwm = PWM(Pin(PWMPin))  # set motor pwm pin
-#         self.pwm.freq(1000)  # set PWM frequency
-#         self.pwm.duty_u16(0)  # set duty cycle - 0=off
-        
-#     def off(self):
-#         self.pwm.duty_u16(0)
-        
-#     def Forward(self, speed=100):
-#         self.mDir.value(0)                     # forward = 0 reverse = 1 motor
-#         self.pwm.duty_u16(int(65535 * speed / 100))  # speed range 0-100 motor
-
-#     def Reverse(self, speed=30):
-#         self.mDir.value(1)
-#         self.pwm.duty_u16(int(65535 * speed / 100))
-
-
-
-# # Configure GPIO pins:
-# IR_1 = Pin(18, Pin.IN) #GPIO Pin: 18, Physical Pin: 24, (Middle Right Sensor)
-# IR_2 = Pin(19, Pin.IN) #GPIO Pin: 19, Physical Pin: 25, (Middle Left Sensor)
-# IR_3 = Pin(20, Pin.IN) #GPIO Pin: 20, Physical Pin: 26, (Far Right Sensor)
-# IR_4 = Pin(21, Pin.IN) #GPIO Pin: 21, Physical Pin: 27, (Far Left Sensor)
-
-# L_Motor = Motor(dirPin=4, PWMPin=5)
-# R_Motor = Motor(dirPin=7, PWMPin=6)
-
-# L_Motor.Forward(100)
-# R_Motor.Reverse(100)
-
-# loops = 5
-# while loops > 0:
-#     loops -=1
-#     print("IR_1 Value:", IR_1.value())
-#     print("IR_2 Value:", IR_2.value())
-#     print("IR_3 Value:", IR_3.value())
-#     print("IR_4 Value:", IR_4.value())
-
-#     sleep(0.5)
-    
-# L_Motor.off()
-# R_Motor.off()
-# sleep(2)
-
-
-
 
 from machine import Pin, PWM
 from time import sleep
@@ -79,30 +27,29 @@ class Motor:
 
 
 # ----------------------------------
-# 2. Configure IR sensors
+# 2. Main function
 # ----------------------------------
 
 def master_line_following():
+
     IR_Mid_Left = Pin(19, Pin.IN)
     IR_Mid_Right = Pin(18, Pin.IN)
-
     IR_Front_Right = Pin(20, Pin.IN)
     IR_Front_Left = Pin(21, Pin.IN)
-
-
-    # ----------------------------------
-    # 3. Configure motors
-    # ----------------------------------
 
     L_Motor = Motor(dirPin=4, PWMPin=5)
     R_Motor = Motor(dirPin=7, PWMPin=6)
 
-
     # ----------------------------------
-    # 4. Moving average function
+    # 3. Sensor moving averages
     # ----------------------------------
 
-    def moving_average(sensor, readings, window_size=10):
+    mid_left_readings = []
+    mid_right_readings = []
+    front_left_readings = []
+    front_right_readings = []
+
+    def moving_average(sensor, readings, window_size=5):
 
         value = sensor.value()
         readings.append(value)
@@ -112,161 +59,126 @@ def master_line_following():
 
         return sum(readings) / len(readings)
 
-
-    # Separate reading histories
-
-    mid_left_readings = []
-    mid_right_readings = []
-    front_left_readings = []
-    front_right_readings = []
-
-
-    # ----------------------------------
-    # 5. Read all sensors
-    # ----------------------------------
-
     def read_sensors():
 
         mid_left = moving_average(
-            IR_Mid_Left, mid_left_readings,5
-        )
+            IR_Mid_Left, mid_left_readings, 5)
 
         mid_right = moving_average(
-            IR_Mid_Right, mid_right_readings, 5
-        )
+            IR_Mid_Right, mid_right_readings, 5)
 
         front_left = moving_average(
-            IR_Front_Left, front_left_readings, 5
-        )
+            IR_Front_Left, front_left_readings, 5)
 
         front_right = moving_average(
-            IR_Front_Right, front_right_readings, 5
-        )
+            IR_Front_Right, front_right_readings, 5)
 
         return mid_left, mid_right, front_left, front_right
 
-
     # ----------------------------------
-    # 6. Motor control functions
+    # 4. Motor controls
     # ----------------------------------
 
     def forward():
         L_Motor.Forward(60)
         R_Motor.Forward(60)
 
+    def reverse():
+        L_Motor.Reverse(30)
+        R_Motor.Reverse(30)
 
     def turn_left():
         L_Motor.Forward(20)
         R_Motor.Forward(60)
 
-
     def turn_right():
         L_Motor.Forward(60)
         R_Motor.Forward(20)
-
 
     def stop():
         L_Motor.off()
         R_Motor.off()
 
-
-    # ----------------------------------
-    # 7. Normal line following
-    # ----------------------------------
-
     def follow_line(left_avg, right_avg):
 
-        threshold = 0.5
-
-        left_detected = left_avg > threshold
-        right_detected = right_avg > threshold
-
-        if left_detected and right_detected:
+        if left_avg > 0.5 and right_avg > 0.5:
             forward()
 
-        elif left_detected and not right_detected:
+        elif left_avg > 0.5 and right_avg <= 0.5:
             turn_left()
 
-        elif not left_detected and right_detected:
+        elif left_avg <= 0.5 and right_avg > 0.5:
             turn_right()
 
         else:
             stop()
 
-
     # ----------------------------------
-    # 8. Hard-coded 90 degree left turn
+    # 5. Turning functions
     # ----------------------------------
 
+    # def turn_left_90():
+
+    #     L_Motor.Reverse(5)
+    #     R_Motor.Forward(50)
+
+    #     sleep(2.5)
+    #     #typically would turn for 0.5 seconds more
+    #     while True:
+    #         mid_left, mid_right, front_left, front_right = read_sensors()
+    #         sleep(0.01)
+    #         if left_avg<0.7 and right_avg <0.7:
+    #             break
+    #     stop()
+    #     sleep(0.1)
+
+    #     forward()
+    #     sleep(0.1)
+
+    #     stop()
+    #     sleep(0.1)
     def turn_left_90():
 
-        print("Performing 90 degree left turn")
-
-        # Rotate left
-        # L_Motor.Reverse(50)
+        # Stage 1: Hardcoded initial rotation
         L_Motor.Reverse(5)
         R_Motor.Forward(50)
 
-        sleep(3)  # CALIBRATE for approximately 90 degrees
+        sleep(2.8)
+ 
+        # Stage 2: Continue turning until both middle
+        # sensors detect light (> 0.7)
 
-        stop()
-        sleep(0.1)
+        # while True:
 
-        # Move forward to clear original junction
-        forward()
-        sleep(0.1)
+        #     mid_left, mid_right, front_left, front_right = read_sensors()
 
-        stop()
-        sleep(0.1)
+        #     if mid_left > 0.7 and mid_right > 0.7:
+        #         stop()
+        #         return
 
-        print("Turn completed")
+        #     sleep(0.1)
+
+        # Stage 3: Stop turning
+        
+        
 
     def turn_right_90():
 
-        print("Performing 90 degree right turn")
-
-        # Rotate right
         L_Motor.Forward(50)
         R_Motor.Reverse(5)
 
-        sleep(3)  # CALIBRATE for approximately 90 degrees
+        sleep(2.8)
 
-        stop()
-        sleep(0.1)
-
-        # Move forward to clear original junction
-        forward()
-        sleep(0.1)
-
-        stop()
-        sleep(0.1)
-
-        print("Turn completed")
 
     def turn_around():
-        
-        print("Performing 180 degree turn")
 
-        # Rotate right for 180 degrees
-        L_Motor.Forward(30)
-        R_Motor.Reverse(30)
+        L_Motor.Forward(50)
+        R_Motor.Reverse(50)
 
-        sleep(5.6)  # CALIBRATE for approximately 180 degrees
-
-        stop()
-        sleep(0.1)
-
-        # Move forward to clear original junction
-        forward()
-        sleep(0.1)
-
-        stop()
-        sleep(0.1)
-
-        print("Turn completed")
+        sleep(3)
 
     # ----------------------------------
-    # 9. Main line-following loop
+    # 6. Original line following
     # ----------------------------------
 
     def line_following():
@@ -274,93 +186,230 @@ def master_line_following():
         counter = 0
         switch = True
 
-        # Turn at junctions 1 and 4
-        turn_at_counts = {1, 4}
-
-        print("Starting line following")
-
         try:
-
             while True:
-
-                # Read sensor averages
 
                 mid_left, mid_right, front_left, front_right = read_sensors()
 
-                # ----------------------------------
-                # Junction detection
-                # ----------------------------------
-
+                # Detect junction
                 if front_left > 0.4 and switch:
 
                     counter += 1
                     switch = False
 
-                    print("Junction detected!")
-                    print("Junction counter:", counter)
-
-                    # ----------------------------------
-                    # Turn at junction 1 or 4
-                    # ----------------------------------
-
-                    if counter == 1 or counter == 4:
+                    # Junction 5: final turn and exit
+                    if counter == 5:
 
                         turn_left_90()
 
-                        # Stop completely after junction 4
-                        if counter == 4:
-                            stop()
-                            sleep(0.2)
-                            turn_left_90()
-                            turn_right_90()
-                            turn_around()
-                            
-                            print("Junction 4 reached.")
-                            print("Robot has stopped.")
-                            break
+                        stop()
+                        sleep(1)
 
-                        # Resume normal line following
+                        return
+
+                    # Junction 2: turn left
+                    elif counter == 2:
+
+                        turn_left_90()
+                        stop()
+                        sleep(1)
+                        
+
                         continue
 
                 # Reset junction detection
-                # after leaving white marking
-
                 if front_left < 0.2:
                     switch = True
 
-                # ----------------------------------
                 # Normal line following
-                # ----------------------------------
-
                 follow_line(mid_left, mid_right)
-
-                print(
-                    "Mid Left:", mid_left,
-                    "Mid Right:", mid_right,
-                    "Front Left:", front_left,
-                    "Junctions:", counter
-                )
 
                 sleep(0.01)
 
         except KeyboardInterrupt:
+            pass
 
-            print("Robot interrupted")
+        finally:
+            stop()
+
+    # ----------------------------------
+    # 7. Block retrieval
+    # ----------------------------------
+
+    def block_retrieval():
+
+        front_left_readings[:] = []
+        front_right_readings[:] = []
+        mid_left_readings[:] = []
+        mid_right_readings[:] = []
+
+        # Continuously follow the line for 1.4 seconds
+        elapsed = 0
+        time_dur = 1.4
+        while elapsed < time_dur:
+
+            mid_left, mid_right, front_left, front_right = read_sensors()
+
+            follow_line(mid_left, mid_right)
+
+            sleep(0.01)
+            elapsed += 0.01
+
+        # Stop before turning around
+        stop()
+        sleep(1)
+
+        # Perform 180 degree turn
+        turn_around()
+
+        stop()
+        sleep(0.5)
+
+        
+
+    # ----------------------------------
+    # 8. Mirrored line following
+    # ----------------------------------
+
+    def mirrored_line_following():
+
+        counter = 0
+        switch = True
+
+        turn_at_counts = {1, 2, 4, 6}
+
+        try:
+
+            while True:
+
+                mid_left, mid_right, front_left, front_right = read_sensors()
+
+                # Junction detection
+
+                if front_right > 0.5 and switch:
+
+                    counter += 1
+                    switch = False
+
+                    # Required right turns
+                    if counter == 6:
+                            # Final junction
+                            stop()
+                            sleep(100)
+                            break
+
+                    if counter in turn_at_counts:
+
+                        turn_right_90()
+
+                        
+
+                
+
+                        # Special block retrieval at junction 2
+
+                        if counter == 2:
+                            
+
+                            # Drive forward until marking detected
+
+                            front_left_readings[:] = []
+                            front_right_readings[:] = []
+
+                            while True:
+
+                                mid_left, mid_right, front_left, front_right = read_sensors()
+
+                                follow_line(mid_left, mid_right)
+
+                                if front_left > 0.5 and front_right > 0.5:
+
+                                    stop()
+                                    break
+
+                                sleep(0.01)
+
+                            # Wait 2 seconds
+
+                            sleep(2)
+
+                            # Reverse
+
+                            front_left_readings[:] = []
+                            front_right_readings[:] = []
+
+                            reverse()
+                            sleep(1)
+
+                            while True:
+
+                                mid_left, mid_right, front_left, front_right = read_sensors()
+
+                                if front_left > 0.5 and front_right > 0.5:
+
+                                    stop()
+                                    break
+
+                                sleep(0.01)
+
+                            # Turn left
+
+                            sleep(1)
+
+                            turn_left_90()
+
+                            # Clear old marking
+
+                            front_right_readings[:] = []
+
+                            while True:
+
+                                mid_left, mid_right, front_left, front_right = read_sensors()
+
+                                if front_right < 0.2:
+                                    break
+
+                                forward()
+                                sleep(0.01)
+
+                            stop()
+
+                            switch = True
+
+                            sleep(0.1)
+
+                        continue
+
+                # Normal junction reset
+
+                if front_right < 0.2:
+                    switch = True
+
+                # Normal line following
+
+                follow_line(mid_left, mid_right)
+
+                sleep(0.01)
+
+        except KeyboardInterrupt:
+            pass
 
         finally:
 
             stop()
-            print("Motors stopped")
-            print("Total junctions detected:", counter)
-
 
     # ----------------------------------
-    # 10. Start robot
+    # 9. Start sequence
     # ----------------------------------
+
     line_following()
-    
+    stop()
+    block_retrieval()
+    mirrored_line_following()
 
 
+# ----------------------------------
+# 10. Run program
+# ----------------------------------
 
-
-
+master_line_following()
