@@ -143,7 +143,7 @@ def master_line_following():
         L_Motor.Reverse(5)
         R_Motor.Forward(50)
 
-        sleep(2.8)
+        sleep(3.8)
  
         # Stage 2: Continue turning until both middle
         # sensors detect light (> 0.7)
@@ -167,7 +167,7 @@ def master_line_following():
         L_Motor.Forward(50)
         R_Motor.Reverse(5)
 
-        sleep(2.8)
+        sleep(3.8)
 
 
     def turn_around():
