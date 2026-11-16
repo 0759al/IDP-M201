@@ -164,7 +164,7 @@ def master_line_following():
         L_Motor.Reverse(5)
         R_Motor.Forward(50)
 
-        sleep(2.8)
+        sleep(3.9)
  
         # Stage 2: Continue turning until both middle
         # sensors detect light (> 0.7)
@@ -188,7 +188,7 @@ def master_line_following():
         L_Motor.Forward(50)
         R_Motor.Reverse(5)
 
-        sleep(2.8)
+        sleep(3.6)
 
 
     def turn_around():
@@ -196,7 +196,7 @@ def master_line_following():
         L_Motor.Forward(50)
         R_Motor.Reverse(50)
 
-        sleep(3)
+        sleep(3.5)
 
     # ----------------------------------
     # 6. Original line following
@@ -232,10 +232,7 @@ def master_line_following():
                     elif counter == 2:
 
                         turn_left_90()
-                        stop()
-                        sleep(1)
-                        
-
+            
                         continue
 
                 # Reset junction detection
