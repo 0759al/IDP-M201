@@ -134,6 +134,20 @@ def master_line_following():
         else:
             stop()
 
+    def reverse_follow_line(left_avg, right_avg):
+
+        if left_avg > 0.5 and right_avg > 0.5:
+            reverse()
+
+        elif left_avg > 0.5 and right_avg <= 0.5:
+            turn_right()
+
+        elif left_avg <= 0.5 and right_avg > 0.5:
+            turn_left()
+
+        else:
+            stop()
+
     # ----------------------------------
     # 5. Turning functions
     # ----------------------------------
@@ -269,7 +283,7 @@ def master_line_following():
 
         # Continuously follow the line for 1.4 seconds
         elapsed = 0
-        time_dur = 1.4
+        time_dur = 1.7
         while elapsed < time_dur:
 
             mid_left, mid_right, front_left, front_right = read_sensors()
@@ -284,10 +298,23 @@ def master_line_following():
         sleep(1)
 
         # Perform 180 degree turn
-        turn_around()
+        #turn_around()
 
-        stop()
-        sleep(0.5)
+        #stop()
+        #sleep(0.5)
+        while True:
+
+            mid_left, mid_right, front_left, front_right = read_sensors()
+
+            if front_left > 0.5 and front_right > 0.5:
+
+                stop()
+                sleep(1)
+                break
+            reverse_follow_line(mid_left, mid_right)
+            sleep(0.01)
+        turn_left_90()
+        
 
         
 
@@ -300,7 +327,7 @@ def master_line_following():
         counter = 0
         switch = True
 
-        turn_at_counts = {1, 2, 4, 6}
+        turn_at_counts = {1, 3, 5}
 
         try:
 
@@ -316,7 +343,7 @@ def master_line_following():
                     switch = False
 
                     # Required right turns
-                    if counter == 6:
+                    if counter == 5:
                             # Final junction
                             stop()
                             sleep(100)
@@ -330,9 +357,9 @@ def master_line_following():
 
                 
 
-                        # Special block retrieval at junction 2
+                        # Special block retrieval at junction 1
 
-                        if counter == 2:
+                        if counter == 1:
                             
 
                             # Drive forward until marking detected
