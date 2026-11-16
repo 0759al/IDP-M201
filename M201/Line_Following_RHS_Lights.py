@@ -101,8 +101,8 @@ def master_line_following():
         moving = True
 
     def reverse():
-        L_Motor.Reverse(30)
-        R_Motor.Reverse(30)
+        L_Motor.Reverse(42)
+        R_Motor.Reverse(32)
         moving = True
 
     def turn_left():
