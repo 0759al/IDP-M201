@@ -1,5 +1,5 @@
 
-from machine import Pin, PWM
+from machine import Pin, PWM, Timer
 from time import sleep
 
 
@@ -40,6 +40,10 @@ def master_line_following():
     L_Motor = Motor(dirPin=4, PWMPin=5)
     R_Motor = Motor(dirPin=7, PWMPin=6)
 
+    Orange_LED = Pin(11, Pin.OUT)
+    moving = False
+    
+
     # ----------------------------------
     # 3. Sensor moving averages
     # ----------------------------------
@@ -48,6 +52,18 @@ def master_line_following():
     mid_right_readings = []
     front_left_readings = []
     front_right_readings = []
+
+    def flash(timer):
+        if (moving == False):
+            Orange_LED.value(0)
+        else:
+            if (Orange_LED.value() == 1):
+                Orange_LED.value(0)
+            else:
+                Orange_LED.value(1)
+
+    t = Timer(-1)
+    t.init(mode=Timer.PERIODIC, freq=1, callback=flash) #initialize timer for orange LED
 
     def moving_average(sensor, readings, window_size=5):
 
@@ -80,24 +96,39 @@ def master_line_following():
     # ----------------------------------
 
     def forward():
-        L_Motor.Forward(60)
-        R_Motor.Forward(60)
+        L_Motor.Forward(80)
+        R_Motor.Forward(80)
+        moving = True
 
     def reverse():
         L_Motor.Reverse(30)
         R_Motor.Reverse(30)
+        moving = True
 
     def turn_left():
-        L_Motor.Forward(20)
-        R_Motor.Forward(60)
+        L_Motor.Forward(30)
+        R_Motor.Forward(80)
+        moving = True
+
+    def reverse_turn_left():
+        L_Motor.Reverse(60)
+        R_Motor.Reverse(10)
+        moving = True
 
     def turn_right():
-        L_Motor.Forward(60)
-        R_Motor.Forward(20)
+        L_Motor.Forward(80)
+        R_Motor.Forward(30)
+        moving = True
+    
+    def reverse_turn_right():
+        L_Motor.Reverse(10)
+        R_Motor.Reverse(60)
+        moving = True
 
     def stop():
         L_Motor.off()
         R_Motor.off()
+        moving = False
 
     def follow_line(left_avg, right_avg):
 
@@ -110,6 +141,19 @@ def master_line_following():
         elif left_avg <= 0.5 and right_avg > 0.5:
             turn_right()
 
+        else:
+            stop()
+
+    def reverse_follow_line(left_avg, right_avg):
+        left_on = left_avg >= 0.5
+        right_on = right_avg >= 0.5
+
+        if left_on and right_on:
+            reverse()
+        elif left_on:
+            reverse_turn_right()  # swapped for reverse travel
+        elif right_on:
+            reverse_turn_left()   # swapped for reverse travel
         else:
             stop()
 
@@ -143,7 +187,13 @@ def master_line_following():
         L_Motor.Reverse(5)
         R_Motor.Forward(50)
 
-        sleep(3.8)
+        sleep(3)
+
+    def turn_left_a_bit_more():
+        L_Motor.Reverse(5)
+        R_Motor.Forward(50)
+
+        sleep(0.4)
  
         # Stage 2: Continue turning until both middle
         # sensors detect light (> 0.7)
@@ -167,7 +217,7 @@ def master_line_following():
         L_Motor.Forward(50)
         R_Motor.Reverse(5)
 
-        sleep(3.8)
+        sleep(2.8)
 
 
     def turn_around():
@@ -175,7 +225,7 @@ def master_line_following():
         L_Motor.Forward(50)
         R_Motor.Reverse(50)
 
-        sleep(3)
+        sleep(3.5)
 
     # ----------------------------------
     # 6. Original line following
@@ -211,10 +261,7 @@ def master_line_following():
                     elif counter == 2:
 
                         turn_left_90()
-                        stop()
-                        sleep(1)
-                        
-
+            
                         continue
 
                 # Reset junction detection
@@ -245,7 +292,7 @@ def master_line_following():
 
         # Continuously follow the line for 1.4 seconds
         elapsed = 0
-        time_dur = 1.4
+        time_dur = 1.7
         while elapsed < time_dur:
 
             mid_left, mid_right, front_left, front_right = read_sensors()
@@ -264,6 +311,19 @@ def master_line_following():
 
         stop()
         sleep(0.5)
+        #while True:
+
+            # mid_left, mid_right, front_left, front_right = read_sensors()
+
+            # if front_left > 0.5 and front_right > 0.5:
+
+            #     stop()
+            #     sleep(1)
+            #     break
+            # reverse_follow_line(mid_left, mid_right)
+            # sleep(0.25)
+        #turn_left_90()
+        
 
         
 
@@ -357,6 +417,7 @@ def master_line_following():
                             sleep(1)
 
                             turn_left_90()
+                            turn_left_a_bit_more()
 
                             # Clear old marking
 
