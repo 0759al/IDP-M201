@@ -96,8 +96,8 @@ def master_line_following():
     # ----------------------------------
 
     def forward():
-        L_Motor.Forward(60)
-        R_Motor.Forward(60)
+        L_Motor.Forward(80)
+        R_Motor.Forward(80)
         moving = True
 
     def reverse():
@@ -107,11 +107,11 @@ def master_line_following():
 
     def turn_left():
         L_Motor.Forward(20)
-        R_Motor.Forward(60)
+        R_Motor.Forward(80)
         moving = True
 
     def turn_right():
-        L_Motor.Forward(60)
+        L_Motor.Forward(80)
         R_Motor.Forward(20)
         moving = True
 
@@ -175,16 +175,12 @@ def master_line_following():
     def turn_left_90():
 
         # Stage 1: Hardcoded initial rotation
-        L_Motor.Reverse(5)
-        R_Motor.Forward(50)
+        L_Motor.Reverse(10)
+        R_Motor.Forward(60)
 
-        sleep(3.9)
+        sleep(3.5)
 
-    def turn_left_a_bit_more():
-        L_Motor.Reverse(5)
-        R_Motor.Forward(50)
-
-        sleep(0.4)
+    
  
         # Stage 2: Continue turning until both middle
         # sensors detect light (> 0.7)
@@ -205,18 +201,18 @@ def master_line_following():
 
     def turn_right_90():
 
-        L_Motor.Forward(50)
-        R_Motor.Reverse(5)
+        L_Motor.Forward(60)
+        R_Motor.Reverse(10)
 
         sleep(3.6)
 
 
     def turn_around():
 
-        L_Motor.Forward(50)
-        R_Motor.Reverse(50)
+        L_Motor.Forward(70)
+        R_Motor.Reverse(70)
 
-        sleep(3.5)
+        sleep(3)
 
     # ----------------------------------
     # 6. Original line following
@@ -244,7 +240,7 @@ def master_line_following():
                         turn_left_90()
 
                         stop()
-                        sleep(1)
+                        
 
                         return
 
