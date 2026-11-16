@@ -1,5 +1,5 @@
 from machine import Pin, I2C
-from libs.VL53L0X.VL53L0X import VL53L0X
+from libs.VL53L0X.VL53L0X import VL53L0X #TODO --> Move the libs folder onto the PICO itself
 from utime import sleep
 
 def test_vl53l0x():
