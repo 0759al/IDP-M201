@@ -106,13 +106,23 @@ def master_line_following():
         moving = True
 
     def turn_left():
-        L_Motor.Forward(20)
+        L_Motor.Forward(40)
         R_Motor.Forward(80)
+        moving = True
+
+    def reverse_turn_left():
+        L_Motor.Reverse(30)
+        R_Motor.Reverse(50)
+        moving = True
+
+    def reverse_turn_right():
+        L_Motor.Reverse(50)
+        R_Motor.Reverse(30)
         moving = True
 
     def turn_right():
         L_Motor.Forward(80)
-        R_Motor.Forward(20)
+        R_Motor.Forward(40)
         moving = True
 
     def stop():
@@ -140,11 +150,16 @@ def master_line_following():
             reverse()
 
         elif left_avg > 0.5 and right_avg <= 0.5:
-            turn_right()
+            stop()
+            sleep(0.1)
+            reverse_turn_right()
+            sleep(0.2)
 
         elif left_avg <= 0.5 and right_avg > 0.5:
-            turn_left()
-
+            stop()
+            sleep(0.1)
+            reverse_turn_left()
+            sleep(0.2)
         else:
             stop()
 
@@ -176,9 +191,9 @@ def master_line_following():
 
         # Stage 1: Hardcoded initial rotation
         L_Motor.Reverse(10)
-        R_Motor.Forward(60)
+        R_Motor.Forward(80)
 
-        sleep(3.5)
+        sleep(3)
 
     
  
@@ -201,11 +216,10 @@ def master_line_following():
 
     def turn_right_90():
 
-        L_Motor.Forward(60)
+        L_Motor.Forward(80)
         R_Motor.Reverse(10)
 
-        sleep(3.6)
-
+        sleep(3)
 
     def turn_around():
 
@@ -302,13 +316,13 @@ def master_line_following():
 
             mid_left, mid_right, front_left, front_right = read_sensors()
 
-            if front_left > 0.5 and front_right > 0.5:
+            if front_left > 0.4 and front_right > 0.4:
 
                 stop()
                 sleep(1)
                 break
             reverse_follow_line(mid_left, mid_right)
-            sleep(0.01)
+            sleep(0.05)
         turn_left_90()
         
 
@@ -349,9 +363,6 @@ def master_line_following():
 
                         turn_right_90()
 
-                        
-
-                
 
                         # Special block retrieval at junction 1
 
@@ -369,7 +380,7 @@ def master_line_following():
 
                                 follow_line(mid_left, mid_right)
 
-                                if front_left > 0.5 and front_right > 0.5:
+                                if front_left > 0.4 and front_right > 0.4:
 
                                     stop()
                                     break
@@ -392,7 +403,7 @@ def master_line_following():
 
                                 mid_left, mid_right, front_left, front_right = read_sensors()
 
-                                if front_left > 0.5 and front_right > 0.5:
+                                if front_left > 0.4 and front_right > 0.4:
 
                                     stop()
                                     break
@@ -404,7 +415,6 @@ def master_line_following():
                             sleep(1)
 
                             turn_left_90()
-                            turn_left_a_bit_more()
 
                             # Clear old marking
 
@@ -450,10 +460,19 @@ def master_line_following():
     # 9. Start sequence
     # ----------------------------------
 
-    line_following()
-    stop()
-    block_retrieval()
-    mirrored_line_following()
+    #line_following()
+    #stop()
+    #block_retrieval()
+    #mirrored_line_following()
+    while True:
+        mid_left, mid_right, front_left, front_right = read_sensors()
+        sleep(0.1)
+        reverse_follow_line(mid_left, mid_right)
+        if mid_left > 0.5 and mid_right > 0.5:
+            stop()
+            break()
+   
+    
 
 
 # ----------------------------------
