@@ -271,6 +271,7 @@ class LF:
 
     def master_check_bays(self):
         junction_count = 0
+        switch = True
         while junction_count < 6:
             if self.box_polarity == 0: #no box has been found yet
                 self.aligning()
@@ -289,6 +290,32 @@ class LF:
             self.back_on_track()
             if self.box_polarity == 0: #no box has been found yet
                 self.next_junction() #no box has been found yet
+            if self.box_polarity != 0: #box has been found
+                break
+        if self.current_region == 1 or self.current_region == 4:
+            self.turn_right_90()
+        if self.current_region == 2 or self.current_region == 3:
+            self.turn_left_90()
+        turn_at_count = junction_count - 1
+        while turn_at_count > 0:
+            
+            mid_left, mid_right, front_left, front_right = self.read_sensors()
+        
+            self.follow_line(mid_left, mid_right)
+        
+            sleep(0.01)
+            elapsed += 0.01
+            if switch and (front_left > 0.5 or front_right > 0.5):
+                turn_at_count -= 1
+                switch = False
+            if front_left < 0.2 and front_right < 0.2:
+                switch = True # Reset turn
+
+        if turn_at_count == 0:
+            self.stop()
+            self.sleep(1)
+        
+        
 
 
 
