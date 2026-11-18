@@ -31,6 +31,7 @@ class LF:
         self.box_polarity = 0 #0 = no box/neutral, 1 = north/left, -1 = south/right
         self.current_region = 0 # 0 = start, 1 = LHS, 2 = RHS, 3 = Top LHS, 4 = Top RHS
         self.available_regions = [1, 2, 3, 4]
+        self.available_drop_points = []
         self.current_stage = 0
 
         self.IR_Mid_Left = Pin(19, Pin.IN)
@@ -52,10 +53,13 @@ class LF:
         dest = self.available_regions.pop(0)
 
         self.line_following_combined(dest, 3) #Line follow to bays
-        #Find/Grab box
+        self.check_bays() #Find/Grab box
+
+        if (self.box_polarity == -1): #box to be dropped on RHS
+            self.line_following_combined(2, 2)
 
 
-'''
+        '''
         if (dest == 1): #turn right
             self.lf_RHS()
             if (self.box_polarity == 0): #check bays
@@ -67,8 +71,8 @@ class LF:
                 else:
                     pass #TODO Inverse line follow back to start
             else:
-                pass #TODO Add box dropping code
-'''
+               pass #TODO Add box dropping code
+        '''
         if (dest == 1): #turn right
             pass
 
@@ -203,7 +207,7 @@ class LF:
 
         
 
-    def check_bays_LHS(self):
+    def check_bays(self):
         #check each bay until found a box
         #when find a box, grab it
         #check the polarity of the box, and set box_polarity variable
