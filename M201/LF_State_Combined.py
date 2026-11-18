@@ -31,7 +31,7 @@ class LF:
         self.box_polarity = 0 #0 = no box/neutral, 1 = north/left, -1 = south/right
         self.current_region = 0 # 0 = start, 1 = LHS, 2 = RHS, 3 = Top LHS, 4 = Top RHS
         self.available_regions = [1, 2, 3, 4]
-        self.available_drop_points = []
+        self.available_drop_points = [[], [1,2],[1,2],[],[]] #indexed by region, then stage --> only regions 1 and 2 have drop off points
         self.current_stage = 0
 
         self.IR_Mid_Left = Pin(19, Pin.IN)
@@ -48,40 +48,52 @@ class LF:
         self.front_right_readings = []
 
     def start(self):
+        ''' 
+        Resetting available destinations and drop points only if restarting after finishing all boxes --> add later if fast enough
         if (len(self.available_regions) == 0): #reset available destinations
-             self.available_regions = [1, 2, 3, 4] 
-        dest = self.available_regions.pop(0)
-
-        self.line_following_combined(dest, 3) #Line follow to bays
-        self.check_bays() #Find/Grab box
-
-        if (self.box_polarity == -1): #box to be dropped on RHS
-            self.line_following_combined(2, 2)
-
+            self.available_regions = [1, 2, 3, 4] 
+            self.available_drop_points = [[], [1,2],[1,2],[],[]] #indexed by region, then stage --> only regions 1 and 2 have drop off points
 
         '''
-        if (dest == 1): #turn right
-            self.lf_RHS()
-            if (self.box_polarity == 0): #check bays
-                self.check_bays()
-                if (self.box_polarity == -1): #box should be dropped on the RHS   
-                    pass #TODO Add inverse line following
-                elif (self.box_polarity == 1): #box should be dropped on LHS
-                    pass #TODO Add inverse line following to centre, then go LHS
-                else:
-                    pass #TODO Inverse line follow back to start
-            else:
-               pass #TODO Add box dropping code
-        '''
-        if (dest == 1): #turn right
-            pass
+        while (len(self.available_regions) > 0):
+            dest = self.available_regions.pop(0)
 
-        else: #wait for traffic light
-            self.traffic_light();
+            self.line_following_combined(dest, 3) #Line follow to bays
+            self.check_bays() #Find/Grab box
+
+            if (self.box_polarity == -1): #box to be dropped on RHS
+                self.line_following_combined(2, self.select_drop_point(2)) #line follow to the selected point
+                self.drop_box()
+
+            elif (self.box_polarity == 1): #box to be dropped on LHS
+                self.line_following_combined(1, self.select_drop_point(1)) #line follow to selected drop point
+                self.drop_box
+
+            
 
 
     def traffic_light(self):
          pass
+
+    def select_drop_point(self, region):
+        drop_points = self.available_drop_points[region] #Get the available drop points in the desired region
+
+        if (len(drop_points) == 1): #if theres only one free drop point, use this one
+            stage = drop_points[0]
+            self.available_drop_points[region] = []
+            return stage
+        
+        elif (len(drop_points) == 2): #2 drop points, so pick closest
+            if (self.current_region == region): #On current side, so pick the top stage
+                stage = max(drop_points)
+            else: #On opposite stage, so passing through start, so use bottom stage
+                stage = min(drop_points)
+
+            self.available_drop_points[region].remove(stage) #remove the selected drop point
+            return stage
+
+        else: #Shouldn't ever have no drop points available (ie. more boxes than drop points)
+            return 0 #If this happens, return to the start
 
     def forward(self):
         self.L_Motor.Forward(60)
@@ -144,7 +156,7 @@ class LF:
 
         return mid_left, mid_right, front_left, front_right
 
-    def line_following_combined(self, desired_region, desired_stage): #for the lower regions only (currently)
+    def line_following_combined(self, desired_region, desired_stage): #for the lower regions only (currently) --> add check for trafic light for top regions
         if (desired_stage == self.current_stage) and (desired_region == self.current_region): #agv is where it wants to be
             return 
 
