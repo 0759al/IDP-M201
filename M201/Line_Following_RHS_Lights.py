@@ -308,26 +308,11 @@ def master_line_following():
         sleep(1)
 
         # Perform 180 degree turn
-        #turn_around()
+        turn_around()
 
-        #stop()
-        #sleep(0.5)
-        while True:
-
-            mid_left, mid_right, front_left, front_right = read_sensors()
-
-            if front_left > 0.4 and front_right > 0.4:
-
-                stop()
-                sleep(1)
-                break
-            reverse_follow_line(mid_left, mid_right)
-            sleep(0.05)
-        turn_left_90()
-        
-
-        
-
+        stop()
+        sleep(0.5)
+      
     # ----------------------------------
     # 8. Mirrored line following
     # ----------------------------------
@@ -460,17 +445,10 @@ def master_line_following():
     # 9. Start sequence
     # ----------------------------------
 
-    #line_following()
-    #stop()
-    #block_retrieval()
-    #mirrored_line_following()
-    while True:
-        mid_left, mid_right, front_left, front_right = read_sensors()
-        sleep(0.1)
-        reverse_follow_line(mid_left, mid_right)
-        if mid_left > 0.5 and mid_right > 0.5:
-            stop()
-            break()
+    line_following()
+    stop()
+    block_retrieval()
+    mirrored_line_following()
    
     
 

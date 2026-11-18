@@ -1,3 +1,5 @@
+from tracemalloc import stop
+
 from machine import Pin, PWM, Timer
 from time import sleep
 
@@ -217,9 +219,78 @@ class LF:
 
             sleep(0.01)
 
+    def aligning(self):
+        if (self.current_region == 1 or self.current_region == 4): #Far Left Bay or Ramp Right Bay
+            self.turn_right_90()
+        if (self.current_region == 2 or self.current_region == 3): #Far Right Bay or Ramp Left Bay
+            self.turn_left_90()
+        elapsed = 0
+        time_dur = 1.7
+        while elapsed < time_dur:
         
+            mid_left, mid_right, front_left, front_right = self.read_sensors()
+        
+            self.follow_line(self, mid_left, mid_right)
+        
+            self.sleep(0.01)
+            elapsed += 0.01
+        
+        # Stop before turning around
+        self.stop()
+        self.sleep(1)
+        
+        # Perform 180 degree turn
+        self.turn_around()
 
-    def check_bays(self):
+    def back_on_track(self):
+        self.reverse()
+        self.sleep(0.3)
+        self.turn_around()
+        elapsed = 0
+        time_dur = 2.5
+        # Arbitrary time duration for safeguarding
+
+        
+        while elapsed < time_dur:
+        
+            mid_left, mid_right, front_left, front_right = self.read_sensors()
+        
+            self.follow_line(mid_left, mid_right)
+        
+            sleep(0.01)
+            elapsed += 0.01
+            if mid_left > 0.5 and mid_right > 0.5:
+                break
+        
+        self.stop()
+        self.sleep(0.3)
+
+        
+    def hall_sensor_check(self):
+        # Placeholder for hall sensor reading logic
+        # This function should return the hall sensor value
+        hall_sensor_value = 0  # Replace with actual hall sensor reading
+        return hall_sensor_value
+
+    def master_check_bays(self):
+        
+        if self.box_polarity == 0: #no box has been found yet
+            self.aligning()
+        if self.hall_sensor_check() > 0.5: #TODO Replace with actual hall sensor reading
+            #grab box function
+            #set box.polarity = +1
+            pass
+        if self.hall_sensor_check() < -0.5: #TODO Replace with actual hall sensor reading
+            #grab box function
+            #set box.polarity = -1  
+            pass
+        else:
+            #no box has been found yet
+            pass
+
+
+
+        
         #check each bay until found a box
         #when find a box, grab it
         #check the polarity of the box, and set box_polarity variable
