@@ -270,24 +270,26 @@ class LF:
         return hall_sensor_value
 
     def master_check_bays(self):
-        
-        if self.box_polarity == 0: #no box has been found yet
-            self.aligning()
-        if self.hall_sensor_check() > 0.5: #TODO Replace with actual hall sensor reading
-            #grab box function
-            #set box.polarity = +1
-            pass
-        if self.hall_sensor_check() < -0.5: #TODO Replace with actual hall sensor reading
-            #grab box function
-            #set box.polarity = -1  
-            pass
-        else:
-            #no box has been found yet
-            pass
-        self.back_on_track()
-        if self.box_polarity == 0:
-            self.next_junction() #no box has been found yet
-            self.aligning()
+        junction_count = 0
+        while junction_count < 6:
+            if self.box_polarity == 0: #no box has been found yet
+                self.aligning()
+                junction_count += 1
+            if self.hall_sensor_check() > 0.5: #TODO Replace with actual hall sensor reading
+                #grab box function
+                #set box.polarity = +1
+                pass
+            if self.hall_sensor_check() < -0.5: #TODO Replace with actual hall sensor reading
+                #grab box function
+                #set box.polarity = -1  
+                pass
+            else:
+                #no box has been found yet
+                pass
+            self.back_on_track()
+            if self.box_polarity == 0: #no box has been found yet
+                self.next_junction() #no box has been found yet
+
 
 
 
