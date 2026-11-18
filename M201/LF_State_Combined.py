@@ -238,19 +238,16 @@ class LF:
         # Stop before turning around
         self.stop()
         self.sleep(1)
-        
-        # Perform 180 degree turn
-        self.turn_around()
+
 
     def back_on_track(self):
         self.reverse()
         self.sleep(0.3)
         self.turn_around()
         elapsed = 0
-        time_dur = 2.5
+        time_dur = 2
         # Arbitrary time duration for safeguarding
 
-        
         while elapsed < time_dur:
         
             mid_left, mid_right, front_left, front_right = self.read_sensors()
@@ -259,7 +256,7 @@ class LF:
         
             sleep(0.01)
             elapsed += 0.01
-            if mid_left > 0.5 and mid_right > 0.5:
+            if front_left > 0.5 and front_right > 0.5:
                 break
         
         self.stop()
@@ -287,6 +284,10 @@ class LF:
         else:
             #no box has been found yet
             pass
+        self.back_on_track()
+        if self.box_polarity == 0:
+            self.next_junction() #no box has been found yet
+            self.aligning()
 
 
 
