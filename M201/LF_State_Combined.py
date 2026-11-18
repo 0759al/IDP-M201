@@ -261,6 +261,42 @@ class LF:
         
         self.stop()
         self.sleep(0.3)
+    
+    def next_junction(self):
+        #this function assumes you are stopped (after detecting a junction) at the end of the route, then turn left/right,
+        #line-follow until next junction, then stop and turn left/right
+
+        if (self.current_region == 1 or self.current_region == 4): #Far Left Bay or Ramp Right Bay
+            self.turn_right_90()
+            right_dir = True
+        if (self.current_region == 2 or self.current_region == 3): #Far Right Bay or Ramp Left Bay
+            self.turn_left_90()
+            right_dir = False
+        time_dur = 1
+        # Arbitrary time duration for safeguarding
+
+        while elapsed < time_dur:
+        
+            mid_left, mid_right, front_left, front_right = self.read_sensors()
+        
+            self.follow_line(mid_left, mid_right)
+        
+            sleep(0.01)
+            elapsed += 0.01
+            if front_left > 0.5 and front_right > 0.5:
+                break
+        
+        self.stop()
+        self.sleep(0.3)
+        if right_dir:
+            self.turn_right_90()
+        else:
+            self.turn_left_90()
+
+
+
+
+
 
         
     def hall_sensor_check(self):
