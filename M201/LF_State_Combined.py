@@ -1,4 +1,4 @@
-from tracemalloc import stop
+#from tracemalloc import stop
 
 from machine import Pin, PWM, Timer
 from time import sleep
@@ -50,11 +50,11 @@ class LF:
         self.front_right_readings = []
 
     def navigation_test(self):
-        self.line_following_combined(1,3)
+        self.line_following_combined_old(1,3)
         self.turn_right_180()
-        self.line_following_combined(2,2)
+        self.line_following_combined_old(2,2)
         self.turn_right_180()
-        self.line_following_combined(0,0)
+        self.line_following_combined_old(0,0)
 
     def turn_test(self):
         self.turn_right_90()
@@ -139,19 +139,19 @@ class LF:
     def turn_right_90(self):
         self.L_Motor.Forward(5)
         self.R_Motor.Reverse(50)
-        sleep(3.6) 
+        sleep(3.5) 
         self.stop()      
 
     def turn_left_90(self):
         self.L_Motor.Reverse(5)
         self.R_Motor.Forward(50)
-        sleep(3.9)
+        sleep(3.4)
         self.stop()
 
     def turn_right_180(self):
         self.L_Motor.Reverse(50)
         self.R_Motor.Forward(50)
-        sleep(3.5)
+        sleep(3.3)
         self.stop()
 
     def drop_box(self):
@@ -286,15 +286,16 @@ class LF:
                 desired_region = 0
                 desired_stage = 0 
             
-            elif (desired_region != self.current_region):
+            elif (desired_region != self.current_region) and (self.current_region != 0):
                 self.line_following_combined(0, 0) #return to the start, before then line following out again
     
     
-    
+            print(f'Current Region: {self.current_region}, Desired Region: {desired_region}')
+            print(f'Current Stage: {self.current_stage}, Desired Stage: {desired_stage}')
             #Find number of junctions to stop at
             stop_count = abs(self.current_stage - desired_stage)
-            if (desired_stage == 0): stop_count += 2 # +1 for bottom corner, +1 for boundary of start box
-    
+            if (desired_region == 0) or (self.current_region == 0): stop_count += 2 # +1 for bottom corner, +1 for boundary of start box
+            print(f'stop count: {stop_count}')
     
             #Turn the required direction
             if (self.current_stage == 0): #At centre, turn required direction
@@ -313,10 +314,13 @@ class LF:
             turn = True #Track if turned recently
             while True:
                 mid_left, mid_right, front_left, front_right = self.read_sensors()
-    
+                #print(f'front_left: {front_left}, front_right: {front_right}')
+
                 if ((front_left > 0.4) or (front_right > 0.4)) and (turn):
                     count += 1
                     turn = False
+                    print(f'count: {count}')
+
     
                     if (count == stop_count): #At stopping junction
                         self.stop() #TODO Could also add code to turn into junction, but probs easier to do from calling code as it knows what direction to turn already
@@ -327,10 +331,12 @@ class LF:
                     elif (stop_count - count == 2) and (desired_stage == 0): #At the corners on the way to the centre
                         if (self.current_region == 1): self.turn_left_90()
                         elif (self.current_region == 2): self.turn_right_90()
+                        continue
     
                     elif (self.current_stage == 0) and (count == 2): #At the corners going away from the centre
                         if (desired_region == 1): self.turn_right_90()
                         elif (desired_region == 2): self.turn_left_90()
+                        continue
     
                 if (front_left < 0.2) or (front_right < 0.2):
                     turn = True # Reset turn 
