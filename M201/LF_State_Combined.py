@@ -145,15 +145,15 @@ class LF:
         self.R_Motor.off()
 
     def turn_right_90(self):
-        self.L_Motor.Forward(5)
+        self.L_Motor.Forward(50)
         self.R_Motor.Reverse(50)
-        sleep(3.8) 
+        sleep(1.9) 
         self.stop()      
 
     def turn_left_90(self):
-        self.L_Motor.Reverse(5)
+        self.L_Motor.Reverse(50)
         self.R_Motor.Forward(50)
-        sleep(3.8)
+        sleep(1.9)
         self.stop()
 
     def turn_right_180(self):
@@ -328,7 +328,7 @@ class LF:
             while True:
                 line_sensors = self.read_sensors() #mid_left, mid_right, front_left, front_right
                 #print(f'front_left: {front_left}, front_right: {front_right}')
-a
+
                 if (line_sensors[turn_sensor] > 0.4) and (turn):
                     count += 1
                     turn = False
@@ -355,6 +355,7 @@ a
                     turn = True # Reset turn 
     
                 self.follow_line(line_sensors[0], line_sensors[1]) #Normal line following
+
     
                 sleep(0.01)
 
