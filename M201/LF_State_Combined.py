@@ -40,6 +40,7 @@ class LF:
         self.IR_Mid_Right = Pin(18, Pin.IN)
         self.IR_Front_Right = Pin(20, Pin.IN)
         self.IR_Front_Left = Pin(21, Pin.IN)
+        self.Traffic_Light_Sensor = Pin(9, Pin.IN)
     
         self.L_Motor = Motor(dirPin=4, PWMPin=5)
         self.R_Motor = Motor(dirPin=7, PWMPin=6)
@@ -92,9 +93,16 @@ class LF:
 
             
 
-
-    def wait_for_traffic_light(self):
-         pass
+    def traffic_light(self):
+        light = False
+        # Placeholder for traffic light detection logic
+        # This function should return True if the light is green, False otherwise
+        while True:
+            reading = self.Traffic_Light_Sensor.value()
+            if reading == 0:
+                light = True
+                break
+            sleep(0.5)
 
     def select_drop_point(self, region):
         drop_points = self.available_drop_points[region] #Get the available drop points in the desired region
@@ -117,42 +125,40 @@ class LF:
             return 0 #If this happens, return to the start
 
     def forward(self):
-        self.L_Motor.Forward(60)
-        self.R_Motor.Forward(60)
+        self.L_Motor.Forward(80)
+        self.R_Motor.Forward(80)
     
     def reverse(self):
         self.L_Motor.Reverse(42)
         self.R_Motor.Reverse(32)
 
     def turn_left(self):
-        self.L_Motor.Forward(20)
-        self.R_Motor.Forward(60)
+        self.L_Motor.Forward(30)
+        self.R_Motor.Forward(80)
 
     def turn_right(self):
-        self.L_Motor.Forward(60)
-        self.R_Motor.Forward(20)
+        self.L_Motor.Forward(80)
+        self.R_Motor.Forward(30)
 
     def stop(self):
         self.L_Motor.off()
         self.R_Motor.off()
 
     def turn_right_90(self):
-        self.L_Motor.Forward(5)
-        self.R_Motor.Reverse(50)
-        sleep(3.6) 
-        self.stop()      
+        self.L_Motor.Forward(80)
+        self.R_Motor.Reverse(10)
+        sleep(2.4)     
 
     def turn_left_90(self):
-        self.L_Motor.Reverse(5)
-        self.R_Motor.Forward(50)
-        sleep(3.9)
-        self.stop()
+        self.L_Motor.Reverse(10)
+        self.R_Motor.Forward(80)
+        sleep(2.4)
 
-    def turn_right_180(self):
-        self.L_Motor.Reverse(50)
-        self.R_Motor.Forward(50)
-        sleep(3.5)
-        self.stop()
+    def turn_around(self):
+        self.L_Motor.Forward(50)
+        self.R_Motor.Reverse(50)
+        sleep(3)    
+
 
     def drop_box(self):
         #code to move forward, position properly and drop the box
@@ -290,7 +296,7 @@ class LF:
                 self.line_following_combined(0, 0) #return to the start, before then line following out again
     
     
-    
+            #hi
             #Find number of junctions to stop at
             stop_count = abs(self.current_stage - desired_stage)
             if (desired_stage == 0): stop_count += 2 # +1 for bottom corner, +1 for boundary of start box
