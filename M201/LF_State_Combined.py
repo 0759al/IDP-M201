@@ -64,11 +64,11 @@ class LF:
     def turn_test(self):
         self.turn_right_90()
         sleep(1)
-        self.turn_right_180()
+        self.turn_left_180()
         sleep(1)
         self.turn_left_90()
         sleep(1)
-        self.turn_right_180()
+        self.turn_left_180()
         sleep(1)
 
     def start(self):
@@ -150,14 +150,14 @@ class LF:
 
     def turn_right_90(self):
         self.L_Motor.Forward(80)
-        self.R_Motor.Reverse(20)
-        sleep(1.75) 
+        self.R_Motor.Forward(21)
+        sleep(2.05) 
         self.stop()      
 
     def turn_left_90(self):
-        self.L_Motor.Reverse(20)
+        self.L_Motor.Forward(21)
         self.R_Motor.Forward(80)
-        sleep(1.8)
+        sleep(2.05)
         self.stop()     
 
     def point_turn_left_at_center(self):
@@ -188,7 +188,7 @@ class LF:
     def turn_left_180(self):
         self.L_Motor.Reverse(55)
         self.R_Motor.Forward(55)
-        sleep(3.8)
+        sleep(3)
         self.stop()
 
     def drop_box(self):
