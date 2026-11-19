@@ -151,14 +151,38 @@ class LF:
     def turn_right_90(self):
         self.L_Motor.Forward(80)
         self.R_Motor.Reverse(20)
-        sleep(1.8) 
+        sleep(1.75) 
         self.stop()      
 
     def turn_left_90(self):
         self.L_Motor.Reverse(20)
         self.R_Motor.Forward(80)
         sleep(1.8)
-        self.stop()      
+        self.stop()     
+
+    def point_turn_left_at_center(self):
+        self.L_Motor.Forward(55)
+        self.R_Motor.Forward(55)
+        sleep(0.8)
+        self.L_Motor.Reverse(55)
+        self.R_Motor.Forward(55)
+        sleep(1.9)
+        self.L_Motor.Reverse(60)
+        self.R_Motor.Reverse(60)
+        sleep(0.6)
+        self.stop()
+
+    def point_turn_right_at_center(self):
+        self.L_Motor.Forward(55)
+        self.R_Motor.Forward(55)
+        sleep(0.8)
+        self.L_Motor.Forward(55)
+        self.R_Motor.Reverse(55)
+        sleep(1.9)
+        self.L_Motor.Reverse(60)
+        self.R_Motor.Reverse(60)
+        sleep(0.6)
+        self.stop() 
 
 
     def turn_left_180(self):
@@ -302,10 +326,10 @@ class LF:
             elif (desired_region != self.current_region) and (self.current_region != 0):
                 prev_region = self.current_region
                 self.line_following_combined_old(0, 0) #return to the start, before then line following out again
-                if (prev_region == 1): self.turn_left_90()
-                elif (prev_region == 2): self.turn_right_90()
-    
-    
+                if (prev_region == 1): self.point_turn_left_at_center()
+                elif (prev_region == 2): self.point_turn_right_at_center()
+
+
             print(f'Current Region: {self.current_region}, Desired Region: {desired_region}')
             print(f'Current Stage: {self.current_stage}, Desired Stage: {desired_stage}')
             #Find number of junctions to stop at
