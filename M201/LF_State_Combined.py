@@ -49,6 +49,23 @@ class LF:
         self.front_left_readings = []
         self.front_right_readings = []
 
+    def navigation_test(self):
+        self.line_following_combined(1,3)
+        self.turn_right_180()
+        self.line_following_combined(2,2)
+        self.turn_right_180()
+        self.line_following_combined(0,0)
+
+    def turn_test(self):
+        self.turn_right_90()
+        sleep(1)
+        self.turn_right_180()
+        sleep(1)
+        self.turn_left_90()
+        sleep(1)
+        self.turn_right_180()
+        sleep(1)
+
     def start(self):
         ''' 
         Resetting available destinations and drop points only if restarting after finishing all boxes --> add later if fast enough
@@ -73,8 +90,10 @@ class LF:
 
             
 
+            
 
-    def traffic_light(self):
+
+    def wait_for_traffic_light(self):
          pass
 
     def select_drop_point(self, region):
@@ -118,10 +137,22 @@ class LF:
         self.R_Motor.off()
 
     def turn_right_90(self):
-        pass #TODO Add turning logic        
+        self.L_Motor.Forward(5)
+        self.R_Motor.Reverse(50)
+        sleep(3.6) 
+        self.stop()      
 
     def turn_left_90(self):
-        pass #TODO Add turning logic
+        self.L_Motor.Reverse(5)
+        self.R_Motor.Forward(50)
+        sleep(3.9)
+        self.stop()
+
+    def turn_right_180(self):
+        self.L_Motor.Reverse(50)
+        self.R_Motor.Forward(50)
+        sleep(3.5)
+        self.stop()
 
     def drop_box(self):
         #code to move forward, position properly and drop the box
@@ -167,57 +198,146 @@ class LF:
             desired_stage = 0 
         
         elif (desired_region != self.current_region):
+            prev_region = self.current_region
             self.line_following_combined(0, 0) #return to the start, before then line following out again
+            if (prev_region == 1): #Turn to face up the ramp
+                self.turn_left_90()
+            elif (prev_region == 2):
+                self.turn_right_90()
 
 
+        if (desired_region > 2): #Going up the ramp
+            self.wait_for_traffic_light()
+            count = 0 #Junction counter
+            update = True #Track if updated recently
+            while True:
+                mid_left, mid_right, front_left, front_right = self.read_sensors()
 
-        #Find number of junctions to stop at
-        stop_count = abs(self.current_stage - desired_stage)
-        if (desired_stage == 0): stop_count += 2 # +1 for bottom corner, +1 for boundary of start box
+                if ((front_left > 0.4) or (front_right > 0.4)) and (update):
+                    count += 1
+                    update = False
+                    if (count == 2): #At stopping junction
+                        self.stop() #TODO Could also add code to turn into junction, but probs easier to do from calling code as it knows what direction to turn already
+                        self.current_stage = desired_stage
+                        self.current_region = desired_region
+                        return
+
+                if (front_left < 0.2) or (front_right < 0.2):
+                    turn = True # Reset turn 
+
+                self.follow_line(mid_left, mid_right) #Normal line following
+
+                sleep(0.01)
+
+        else:
+            #Find number of junctions to stop at
+            stop_count = abs(self.current_stage - desired_stage)
+            if (desired_stage == 0): stop_count += 2 # +1 for bottom corner, +1 for boundary of start box
 
 
-        #Turn the required direction
-        if (self.current_stage == 0): #At centre, turn required direction
-            if (desired_region == 1): self.turn_left_90()
-            elif (desired_region == 2): self.turn_right_90()
+            #Turn the required direction
+            if (self.current_stage == 0): #At centre, turn required direction
+                if (desired_region == 1): self.turn_left_90()
+                elif (desired_region == 2): self.turn_right_90()
 
-        elif (self.current_stage > desired_stage): #Moving towards the centre 
-            if (self.current_region == 1): self.turn_left_90()
-            elif (self.current_region == 2): self.turn_right_90()
+            elif (self.current_stage > desired_stage): #Moving towards the centre 
+                if (self.current_region == 1): self.turn_left_90()
+                elif (self.current_region == 2): self.turn_right_90()
 
-        elif (self.current_stage < desired_stage): #Moving away from the centre 
-            if (self.current_region == 1): self.turn_right_90()
-            elif (self.current_region == 2): self.turn_left_90()
+            elif (self.current_stage < desired_stage): #Moving away from the centre 
+                if (self.current_region == 1): self.turn_right_90()
+                elif (self.current_region == 2): self.turn_left_90()
 
-        count = 0 #Junction counter
-        turn = True #Track if turned recently
-        while True:
-            mid_left, mid_right, front_left, front_right = self.read_sensors()
+            count = 0 #Junction counter
+            turn = True #Track if turned recently
+            while True:
+                mid_left, mid_right, front_left, front_right = self.read_sensors()
 
-            if ((front_left > 0.4) or (front_right > 0.4)) and (turn):
-                count += 1
-                turn = False
+                if ((front_left > 0.4) or (front_right > 0.4)) and (turn):
+                    count += 1
+                    turn = False
 
-                if (count == stop_count): #At stopping junction
-                    self.stop() #TODO Could also add code to turn into junction, but probs easier to do from calling code as it knows what direction to turn already
-                    self.current_stage = desired_stage
-                    self.current_region = desired_region
-                    return
+                    if (count == stop_count): #At stopping junction
+                        self.stop() #TODO Could also add code to turn into junction, but probs easier to do from calling code as it knows what direction to turn already
+                        self.current_stage = desired_stage
+                        self.current_region = desired_region
+                        return
 
-                elif (stop_count - count == 2) and (desired_stage == 0): #At the corners on the way to the centre
-                    if (self.current_region == 1): self.turn_left_90()
-                    elif (self.current_region == 2): self.turn_right_90()
+                    elif (stop_count - count == 2) and (desired_stage == 0): #At the corners on the way to the centre
+                        if (self.current_region == 1): self.turn_left_90()
+                        elif (self.current_region == 2): self.turn_right_90()
 
-                elif (self.current_stage == 0) and (count == 2): #At the corners going away from the centre
-                    if (desired_region == 1): self.turn_right_90()
-                    elif (desired_region == 2): self.turn_left_90()
+                    elif (self.current_stage == 0) and (count == 2): #At the corners going away from the centre
+                        if (desired_region == 1): self.turn_right_90()
+                        elif (desired_region == 2): self.turn_left_90()
 
-            if (front_left < 0.2) or (front_right < 0.2):
-                turn = True # Reset turn 
+                if (front_left < 0.2) or (front_right < 0.2):
+                    turn = True # Reset turn 
 
-            self.follow_line(mid_left, mid_right) #Normal line following
+                self.follow_line(mid_left, mid_right) #Normal line following
 
-            sleep(0.01)
+                sleep(0.01)
+
+    def line_following_combined_old(self, desired_region, desired_stage): #for the lower regions only (currently) --> add check for trafic light for top regions
+            if (desired_stage == self.current_stage) and (desired_region == self.current_region): #agv is where it wants to be
+                return 
+    
+            if (desired_region == 0) or (desired_stage == 0): #The start is the only place where either stage or region is zero, therefore both must be zero to find a valid state
+                desired_region = 0
+                desired_stage = 0 
+            
+            elif (desired_region != self.current_region):
+                self.line_following_combined(0, 0) #return to the start, before then line following out again
+    
+    
+    
+            #Find number of junctions to stop at
+            stop_count = abs(self.current_stage - desired_stage)
+            if (desired_stage == 0): stop_count += 2 # +1 for bottom corner, +1 for boundary of start box
+    
+    
+            #Turn the required direction
+            if (self.current_stage == 0): #At centre, turn required direction
+                if (desired_region == 1): self.turn_left_90()
+                elif (desired_region == 2): self.turn_right_90()
+    
+            elif (self.current_stage > desired_stage): #Moving towards the centre 
+                if (self.current_region == 1): self.turn_left_90()
+                elif (self.current_region == 2): self.turn_right_90()
+    
+            elif (self.current_stage < desired_stage): #Moving away from the centre 
+                if (self.current_region == 1): self.turn_right_90()
+                elif (self.current_region == 2): self.turn_left_90()
+    
+            count = 0 #Junction counter
+            turn = True #Track if turned recently
+            while True:
+                mid_left, mid_right, front_left, front_right = self.read_sensors()
+    
+                if ((front_left > 0.4) or (front_right > 0.4)) and (turn):
+                    count += 1
+                    turn = False
+    
+                    if (count == stop_count): #At stopping junction
+                        self.stop() #TODO Could also add code to turn into junction, but probs easier to do from calling code as it knows what direction to turn already
+                        self.current_stage = desired_stage
+                        self.current_region = desired_region
+                        return
+    
+                    elif (stop_count - count == 2) and (desired_stage == 0): #At the corners on the way to the centre
+                        if (self.current_region == 1): self.turn_left_90()
+                        elif (self.current_region == 2): self.turn_right_90()
+    
+                    elif (self.current_stage == 0) and (count == 2): #At the corners going away from the centre
+                        if (desired_region == 1): self.turn_right_90()
+                        elif (desired_region == 2): self.turn_left_90()
+    
+                if (front_left < 0.2) or (front_right < 0.2):
+                    turn = True # Reset turn 
+    
+                self.follow_line(mid_left, mid_right) #Normal line following
+    
+                sleep(0.01)
 
     def aligning(self):
         if (self.current_region == 1 or self.current_region == 4): #Far Left Bay or Ramp Right Bay
