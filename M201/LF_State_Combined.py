@@ -52,9 +52,13 @@ class LF:
 
     def navigation_test(self):
         self.line_following_combined_old(1,3)
-        self.turn_right_180()
+        sleep(1)
+        self.turn_left_180()
+        sleep(1)
         self.line_following_combined_old(2,2)
-        self.turn_right_180()
+        sleep(1)
+        self.turn_left_180()
+        sleep(1)
         self.line_following_combined_old(0,0)
 
     def turn_test(self):
@@ -154,8 +158,10 @@ class LF:
         self.L_Motor.Reverse(20)
         self.R_Motor.Forward(80)
         sleep(1.8)
+        self.stop()      
 
-    def turn_right_180(self):
+
+    def turn_left_180(self):
         self.L_Motor.Reverse(55)
         self.R_Motor.Forward(55)
         sleep(3.8)
@@ -294,7 +300,7 @@ class LF:
                 desired_stage = 0 
             
             elif (desired_region != self.current_region) and (self.current_region != 0):
-                self.line_following_combined(0, 0) #return to the start, before then line following out again
+                self.line_following_combined_old(0, 0) #return to the start, before then line following out again
     
     
             print(f'Current Region: {self.current_region}, Desired Region: {desired_region}')
@@ -304,23 +310,34 @@ class LF:
             if (desired_region == 0) or (self.current_region == 0): stop_count += 2 # +1 for bottom corner, +1 for boundary of start box
             print(f'stop count: {stop_count}')
 
+            #self.current_stage = desired_stage
+            #self.current_region = desired_region
+
             
             #Turn the required direction
             if (self.current_stage == 0): #At centre, turn required direction
                 if (desired_region == 1): 
-                    #self.turn_left_90()
+                    self.turn_left_90()
                     turn_sensor = 3
                 elif (desired_region == 2): 
                     self.turn_right_90()
                     turn_sensor = 2
     
             elif (self.current_stage > desired_stage): #Moving towards the centre 
-                if (self.current_region == 1): self.turn_left_90()
-                elif (self.current_region == 2): self.turn_right_90()
+                if (self.current_region == 1): 
+                    if (self.current_stage != 3): self.turn_left_90()
+                    turn_sensor = 2
+                elif (self.current_region == 2): 
+                    if (self.current_stage != 3): self.turn_right_90()
+                    turn_sensor = 2
     
             elif (self.current_stage < desired_stage): #Moving away from the centre 
-                if (self.current_region == 1): self.turn_right_90()
-                elif (self.current_region == 2): self.turn_left_90()
+                if (self.current_region == 1): 
+                    self.turn_right_90()
+                    turn_sensor = 3
+                elif (self.current_region == 2): 
+                    self.turn_left_90()
+                    turn_sensor = 2
     
             count = 0 #Junction counter
             turn = True #Track if turned recently
