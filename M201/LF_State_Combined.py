@@ -156,8 +156,8 @@ class LF:
         sleep(1.8)
 
     def turn_right_180(self):
-        self.L_Motor.Reverse(60)
-        self.R_Motor.Forward(60)
+        self.L_Motor.Reverse(55)
+        self.R_Motor.Forward(55)
         sleep(3.8)
         self.stop()
 
