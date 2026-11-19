@@ -145,17 +145,15 @@ class LF:
         self.R_Motor.off()
 
     def turn_right_90(self):
-        self.L_Motor.Forward(50)
-        self.R_Motor.Reverse(50)
+        self.L_Motor.Forward(80)
+        self.R_Motor.Reverse(20)
         sleep(1.9) 
         self.stop()      
 
     def turn_left_90(self):
-        self.L_Motor.Reverse(50)
-        self.R_Motor.Forward(50)
+        self.L_Motor.Reverse(20)
+        self.R_Motor.Forward(80)
         sleep(1.9)
-        self.stop()
-
     def turn_right_180(self):
         self.L_Motor.Reverse(50)
         self.R_Motor.Forward(50)
