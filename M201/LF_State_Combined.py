@@ -40,6 +40,7 @@ class LF:
         self.IR_Mid_Right = Pin(18, Pin.IN)
         self.IR_Front_Right = Pin(20, Pin.IN)
         self.IR_Front_Left = Pin(21, Pin.IN)
+        self.Traffic_Light_Sensor = Pin(9, Pin.IN)
     
         self.L_Motor = Motor(dirPin=4, PWMPin=5)
         self.R_Motor = Motor(dirPin=7, PWMPin=6)
@@ -92,9 +93,16 @@ class LF:
 
             
 
-
-    def wait_for_traffic_light(self):
-         pass
+    def traffic_light(self):
+        light = False
+        # Placeholder for traffic light detection logic
+        # This function should return True if the light is green, False otherwise
+        while True:
+            reading = self.Traffic_Light_Sensor.value()
+            if reading == 0:
+                light = True
+                break
+            sleep(0.5)
 
     def select_drop_point(self, region):
         drop_points = self.available_drop_points[region] #Get the available drop points in the desired region
@@ -117,20 +125,20 @@ class LF:
             return 0 #If this happens, return to the start
 
     def forward(self):
-        self.L_Motor.Forward(60)
-        self.R_Motor.Forward(60)
+        self.L_Motor.Forward(80)
+        self.R_Motor.Forward(80)
     
     def reverse(self):
         self.L_Motor.Reverse(42)
         self.R_Motor.Reverse(32)
 
     def turn_left(self):
-        self.L_Motor.Forward(20)
-        self.R_Motor.Forward(60)
+        self.L_Motor.Forward(30)
+        self.R_Motor.Forward(80)
 
     def turn_right(self):
-        self.L_Motor.Forward(60)
-        self.R_Motor.Forward(20)
+        self.L_Motor.Forward(80)
+        self.R_Motor.Forward(30)
 
     def stop(self):
         self.L_Motor.off()
