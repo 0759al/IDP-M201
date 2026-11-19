@@ -358,19 +358,16 @@ class LF:
         # Stop before turning around
         self.stop()
         self.sleep(1)
-        
-        # Perform 180 degree turn
-        self.turn_around()
+
 
     def back_on_track(self):
         self.reverse()
         self.sleep(0.3)
         self.turn_around()
         elapsed = 0
-        time_dur = 2.5
+        time_dur = 2
         # Arbitrary time duration for safeguarding
 
-        
         while elapsed < time_dur:
         
             mid_left, mid_right, front_left, front_right = self.read_sensors()
@@ -379,11 +376,47 @@ class LF:
         
             sleep(0.01)
             elapsed += 0.01
-            if mid_left > 0.5 and mid_right > 0.5:
+            if front_left > 0.5 and front_right > 0.5:
                 break
         
         self.stop()
         self.sleep(0.3)
+    
+    def next_junction(self):
+        #this function assumes you are stopped (after detecting a junction) at the end of the route, then turn left/right,
+        #line-follow until next junction, then stop and turn left/right
+
+        if (self.current_region == 1 or self.current_region == 4): #Far Left Bay or Ramp Right Bay
+            self.turn_right_90()
+            right_dir = True
+        if (self.current_region == 2 or self.current_region == 3): #Far Right Bay or Ramp Left Bay
+            self.turn_left_90()
+            right_dir = False
+        time_dur = 1
+        # Arbitrary time duration for safeguarding
+
+        while elapsed < time_dur:
+        
+            mid_left, mid_right, front_left, front_right = self.read_sensors()
+        
+            self.follow_line(mid_left, mid_right)
+        
+            sleep(0.01)
+            elapsed += 0.01
+            if front_left > 0.5 and front_right > 0.5:
+                break
+        
+        self.stop()
+        self.sleep(0.3)
+        if right_dir:
+            self.turn_right_90()
+        else:
+            self.turn_left_90()
+
+
+
+
+
 
         
     def hall_sensor_check(self):
@@ -393,20 +426,53 @@ class LF:
         return hall_sensor_value
 
     def master_check_bays(self):
+        junction_count = 0
+        switch = True
+        while junction_count < 6:
+            if self.box_polarity == 0: #no box has been found yet
+                self.aligning()
+                junction_count += 1
+            if self.hall_sensor_check() > 0.5: #TODO Replace with actual hall sensor reading
+                #grab box function
+                #set box.polarity = +1
+                pass
+            if self.hall_sensor_check() < -0.5: #TODO Replace with actual hall sensor reading
+                #grab box function
+                #set box.polarity = -1  
+                pass
+            else:
+                #no box has been found yet
+                pass
+            self.back_on_track()
+            if self.box_polarity == 0: #no box has been found yet
+                self.next_junction() #no box has been found yet
+            if self.box_polarity != 0: #box has been found
+                break
+        if self.current_region == 1 or self.current_region == 4:
+            self.turn_right_90()
+        if self.current_region == 2 or self.current_region == 3:
+            self.turn_left_90()
+        turn_at_count = junction_count - 1
+        while turn_at_count > 0:
+            
+            mid_left, mid_right, front_left, front_right = self.read_sensors()
         
-        if self.box_polarity == 0: #no box has been found yet
-            self.aligning()
-        if self.hall_sensor_check() > 0.5: #TODO Replace with actual hall sensor reading
-            #grab box function
-            #set box.polarity = +1
-            pass
-        if self.hall_sensor_check() < -0.5: #TODO Replace with actual hall sensor reading
-            #grab box function
-            #set box.polarity = -1  
-            pass
-        else:
-            #no box has been found yet
-            pass
+            self.follow_line(mid_left, mid_right)
+        
+            sleep(0.01)
+            elapsed += 0.01
+            if switch and (front_left > 0.5 or front_right > 0.5):
+                turn_at_count -= 1
+                switch = False
+            if front_left < 0.2 and front_right < 0.2:
+                switch = True # Reset turn
+
+        if turn_at_count == 0:
+            self.stop()
+            self.sleep(1)
+        
+        
+
 
 
 
