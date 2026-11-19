@@ -139,19 +139,19 @@ class LF:
     def turn_right_90(self):
         self.L_Motor.Forward(5)
         self.R_Motor.Reverse(50)
-        sleep(3.5) 
+        sleep(3.8) 
         self.stop()      
 
     def turn_left_90(self):
         self.L_Motor.Reverse(5)
         self.R_Motor.Forward(50)
-        sleep(3.4)
+        sleep(3.8)
         self.stop()
 
     def turn_right_180(self):
         self.L_Motor.Reverse(50)
         self.R_Motor.Forward(50)
-        sleep(3.3)
+        sleep(3.8)
         self.stop()
 
     def drop_box(self):
@@ -296,11 +296,16 @@ class LF:
             stop_count = abs(self.current_stage - desired_stage)
             if (desired_region == 0) or (self.current_region == 0): stop_count += 2 # +1 for bottom corner, +1 for boundary of start box
             print(f'stop count: {stop_count}')
-    
+
+            
             #Turn the required direction
             if (self.current_stage == 0): #At centre, turn required direction
-                if (desired_region == 1): self.turn_left_90()
-                elif (desired_region == 2): self.turn_right_90()
+                if (desired_region == 1): 
+                    #self.turn_left_90()
+                    turn_sensor = 3
+                elif (desired_region == 2): 
+                    self.turn_right_90()
+                    turn_sensor = 2
     
             elif (self.current_stage > desired_stage): #Moving towards the centre 
                 if (self.current_region == 1): self.turn_left_90()
@@ -313,10 +318,10 @@ class LF:
             count = 0 #Junction counter
             turn = True #Track if turned recently
             while True:
-                mid_left, mid_right, front_left, front_right = self.read_sensors()
+                line_sensors = self.read_sensors() #mid_left, mid_right, front_left, front_right
                 #print(f'front_left: {front_left}, front_right: {front_right}')
-
-                if ((front_left > 0.4) or (front_right > 0.4)) and (turn):
+a
+                if (line_sensors[turn_sensor] > 0.4) and (turn):
                     count += 1
                     turn = False
                     print(f'count: {count}')
@@ -338,10 +343,10 @@ class LF:
                         elif (desired_region == 2): self.turn_left_90()
                         continue
     
-                if (front_left < 0.2) or (front_right < 0.2):
+                if (line_sensors[turn_sensor] < 0.2):
                     turn = True # Reset turn 
     
-                self.follow_line(mid_left, mid_right) #Normal line following
+                self.follow_line(line_sensors[0], line_sensors[1]) #Normal line following
     
                 sleep(0.01)
 
