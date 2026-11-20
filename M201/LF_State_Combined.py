@@ -163,10 +163,10 @@ class LF:
     def point_turn_left_at_center(self):
         self.L_Motor.Forward(55)
         self.R_Motor.Forward(55)
-        sleep(0.8)
+        sleep(0.7)
         self.L_Motor.Reverse(55)
         self.R_Motor.Forward(55)
-        sleep(1.9)
+        sleep(1.55)
         self.L_Motor.Reverse(60)
         self.R_Motor.Reverse(60)
         sleep(0.6)
@@ -175,10 +175,10 @@ class LF:
     def point_turn_right_at_center(self):
         self.L_Motor.Forward(55)
         self.R_Motor.Forward(55)
-        sleep(0.8)
+        sleep(0.9)
         self.L_Motor.Forward(55)
         self.R_Motor.Reverse(55)
-        sleep(1.9)
+        sleep(1.35)
         self.L_Motor.Reverse(60)
         self.R_Motor.Reverse(60)
         sleep(0.6)
@@ -188,7 +188,7 @@ class LF:
     def turn_left_180(self):
         self.L_Motor.Reverse(55)
         self.R_Motor.Forward(55)
-        sleep(3)
+        sleep(3.15)
         self.stop()
 
     def drop_box(self):
