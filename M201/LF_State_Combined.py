@@ -35,6 +35,7 @@ class LF:
         self.available_regions = [1, 2, 3, 4]
         self.available_drop_points = [[], [1,2],[1,2],[],[]] #indexed by region, then stage --> only regions 1 and 2 have drop off points
         self.current_stage = 0
+        self.prev_stage = 0
 
         self.IR_Mid_Left = Pin(19, Pin.IN)
         self.IR_Mid_Right = Pin(18, Pin.IN)
@@ -55,16 +56,17 @@ class LF:
         sleep(1)
         self.grabber_test_LHS()
         sleep(1)
-        # self.turn_left_180()
-        # sleep(1)
-        # self.line_following_combined_old(2,2)
-        # sleep(1)
-        # self.turn_left_180()
-        # sleep(1)
-        # self.line_following_combined_old(0,0)
         self.line_following_combined_old(2,2)
         sleep(1)
-        self.drop_box_RHS()
+        self.drop_box()
+        sleep(1)
+        self.line_following_combined_old(2,3)
+        sleep(1)
+        self.grabber_test_RHS()
+        sleep(1)
+        self.line_following_combined_old(2,1)
+        sleep(1)
+        self.drop_box()
         sleep(1)
         self.line_following_combined_old(0,0)
 
@@ -140,7 +142,7 @@ class LF:
         self.R_Motor.Forward(80)
     
     def reverse(self):
-        self.L_Motor.Reverse(42)
+        self.L_Motor.Reverse(36)
         self.R_Motor.Reverse(32)
 
     def turn_left(self):
@@ -195,11 +197,58 @@ class LF:
     def turn_left_180(self):
         self.L_Motor.Reverse(55)
         self.R_Motor.Forward(55)
-        sleep(3.15)
+        sleep(3.05)
         self.stop()
 
+    def drop_box(self):
+        print(self.current_region, self.prev_stage)
+        if (self.current_region == 2):
+            if (self.prev_stage == 3):
+                self.point_turn_right_at_center()
+            else:
+                self.point_turn_left_at_center()
+        else:
+            if (self.prev_stage == 3):
+                self.point_turn_left_at_center()
+            else:
+                self.point_turn_right_at_center()
+
+        sleep(0.5)
+        
+        self.front_left_readings = []
+        self.front_right_readings = []
+        while True:
+            mid_left, mid_right, front_left, front_right = self.read_sensors()
+            self.follow_line(mid_left, mid_right)
+            if (front_left > 0.5) or (front_right > 0.5):
+                self.stop()
+                break
+            sleep(0.01)
+        self.reverse()
+        sleep(1)
+        self.stop()
+        self.turn_left_180()
+        sleep(0.5)
+        print("finishing turn")
+        self.mid_left_readings = []
+        self.mid_right_readings = []
+        while True:
+            mid_left, mid_right, front_left, front_right = self.read_sensors()
+            self.reverse()
+            print("reversing")
+            if (mid_left > 0.5) and (mid_right > 0.5):
+                self.stop()
+                print("stopped")
+                break
+            sleep(0.01)
+        
+
+
+        #code to move forward, position properly and drop the box
+        pass
+
     def drop_box_RHS(self):
-        self.turn_left_90()
+        self.point_turn_left_at_center()
         sleep(0.5)
         while True:
             mid_left, mid_right, front_left, front_right = self.read_sensors()
@@ -208,6 +257,61 @@ class LF:
                 self.stop()
                 break
             sleep(0.01)
+        self.reverse()
+        sleep(1)
+        self.stop()
+        self.turn_left_180()
+        sleep(0.5)
+        print("finishing turn")
+        self.mid_left_readings = []
+        self.mid_right_readings = []
+        while True:
+            mid_left, mid_right, front_left, front_right = self.read_sensors()
+            self.reverse()
+            print("reversing")
+            if (mid_left > 0.5) and (mid_right > 0.5):
+                self.stop()
+                print("stopped")
+                break
+            sleep(0.01)
+        self.reverse()
+        sleep(0.2)
+
+
+        #code to move forward, position properly and drop the box
+        pass
+
+    def drop_box_LHS(self):
+        self.point_turn_right_at_center()
+        sleep(0.5)
+        while True:
+            mid_left, mid_right, front_left, front_right = self.read_sensors()
+            self.follow_line(mid_left, mid_right)
+            if (front_left > 0.5) or (front_right > 0.5):
+                self.stop()
+                break
+            sleep(0.01)
+        self.reverse()
+        sleep(1)
+        self.stop()
+        self.turn_left_180()
+        sleep(0.5)
+        print("finishing turn")
+        self.mid_left_readings = []
+        self.mid_right_readings = []
+        while True:
+            mid_left, mid_right, front_left, front_right = self.read_sensors()
+            self.reverse()
+            print("reversing")
+            if (mid_left > 0.5) and (mid_right > 0.5):
+                self.stop()
+                print("stopped")
+                break
+            sleep(0.01)
+        self.reverse()
+        sleep(0.2)
+
+
         #code to move forward, position properly and drop the box
         pass
 
@@ -332,6 +436,7 @@ class LF:
                 sleep(0.01)
 
     def line_following_combined_old(self, desired_region, desired_stage): #for the lower regions only (currently) --> add check for trafic light for top regions
+            self.prev_stage = self.current_stage
             self.front_left_readings = []
             self.front_right_readings = []
             if (desired_stage == self.current_stage) and (desired_region == self.current_region): #agv is where it wants to be
@@ -346,6 +451,7 @@ class LF:
                 self.line_following_combined_old(0, 0) #return to the start, before then line following out again
                 if (prev_region == 1): self.point_turn_left_at_center()
                 elif (prev_region == 2): self.point_turn_right_at_center()
+                self.prev_stage = 0
 
 
             print(f'Current Region: {self.current_region}, Desired Region: {desired_region}')
@@ -378,7 +484,7 @@ class LF:
                     turn_sensor = 2
                 elif (self.current_region == 2): 
                     if (self.current_stage != 3): self.turn_right_90()
-                    turn_sensor = 2
+                    turn_sensor = 3
     
             elif (self.current_stage < desired_stage): #Moving away from the centre 
                 if (self.current_region == 1): 
