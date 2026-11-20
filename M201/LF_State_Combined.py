@@ -26,6 +26,26 @@ class Motor:
         self.mDir.value(1)
         self.pwm.duty_u16(int(65535 * speed / 100))
 
+class Servo:
+    MIN_DUTY = 1638 # 0°
+    MID_DUTY = 4915 # 135°
+    MAX_DUTY = 8192 # 270°
+    
+    def __init__(self, ServoPin):
+        self.servo = PWM(ServoPin)
+        self.servo.freq(50)  # 50 Hz for servo
+ 
+    # Convert angle (0–270) to duty
+    def set_angle(self, angle):
+       # Clamp angle
+       if angle < 0:
+           angle = 0
+       if angle > 270:
+           angle = 270
+ 
+       duty = int(Servo.MIN_DUTY + (angle / 270) * (Servo.MAX_DUTY - Servo.MIN_DUTY))
+       self.servo.duty_u16(duty)
+
 
 class LF:
     def __init__(self):
@@ -36,6 +56,9 @@ class LF:
         self.available_drop_points = [[], [1,2],[1,2],[],[]] #indexed by region, then stage --> only regions 1 and 2 have drop off points
         self.current_stage = 0
         self.prev_stage = 0
+        self.MIN_DUTY = 1638 # 0°
+        self.MID_DUTY = 4915 # 135°
+        self.MAX_DUTY = 8192 # 270°
 
         self.IR_Mid_Left = Pin(19, Pin.IN)
         self.IR_Mid_Right = Pin(18, Pin.IN)
@@ -181,6 +204,15 @@ class LF:
         sleep(0.9)
         self.stop()
 
+    def grab_box(self):
+        Servo.set_angle(70)
+        sleep(0.5)
+        Servo.set_angle(45)
+
+    def release_box(self):
+        Servo.set_angle(70)
+        sleep(0.5)
+
     def point_turn_right_at_center(self):
         self.L_Motor.Forward(80)
         self.R_Motor.Forward(80)
@@ -224,6 +256,8 @@ class LF:
                 self.stop()
                 break
             sleep(0.01)
+        self.release_box()
+        sleep(0.5)
         self.reverse()
         sleep(1)
         self.stop()
@@ -612,7 +646,7 @@ class LF:
         self.stop()
         sleep(0.5)
         elapsed = 0
-        time_dur = 1
+        time_dur = 1.1
         while elapsed < time_dur:
             mid_left, mid_right, front_left, front_right = self.read_sensors()
             self.follow_line(mid_left, mid_right)
@@ -622,8 +656,9 @@ class LF:
             elapsed += 0.01
         self.stop()
         sleep(0.5)
+        self.grab_box()
         self.reverse()
-        sleep(0.5)
+        sleep(0.6)
         self.stop()
         self.turn_left_180()
         sleep(0.5)

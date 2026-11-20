@@ -13,7 +13,7 @@ class Servo: #https://github.com/CambridgeEngineering/PartIB-Integrated-Design-P
     # Centre (135°) = 1.5/20
     # Maximum (270°) = 2.5/20
     #
-    # Convert to Pico PWM (16-bit)
+    # Convert to Pico PWM (16-bit)][/]
     # Pico uses: 0 → 65535
     # Duty value = Duty Fraction x 65535
     # Minimum (0.5 ms) = 0.025 * 65535
@@ -44,17 +44,22 @@ servo1 = Servo(Pin(15)) # Connected to Servo 1
   
 def test_positions():
    while True:
-       print("Move to 0°")
-       servo1.set_angle(0)
+
+       print("Move to 40")
+       servo1.set_angle(40)
+       time.sleep(2)
+
+       print("Move to 75")
+       servo1.set_angle(75)
        time.sleep(2)
  
-       print("Move to 135° (centre)")
-       servo1.set_angle(135)
-       time.sleep(2)
+    #    print("Move to 135° (centre)")
+    #    servo1.set_angle(135)
+    #    time.sleep(2)
  
-       print("Move to 270°")
-       servo1.set_angle(270)
-       time.sleep(2)
+    #    print("Move to 270°")
+    #    servo1.set_angle(270)
+    #    time.sleep(2)
  
 # Run test
 test_positions()
