@@ -61,6 +61,11 @@ class LF:
         # sleep(1)
         # self.turn_left_180()
         # sleep(1)
+        # self.line_following_combined_old(0,0)
+        self.line_following_combined_old(2,2)
+        sleep(1)
+        self.drop_box_RHS()
+        sleep(1)
         self.line_following_combined_old(0,0)
 
     def turn_test(self):
@@ -89,11 +94,11 @@ class LF:
 
             if (self.box_polarity == -1): #box to be dropped on RHS
                 self.line_following_combined(2, self.select_drop_point(2)) #line follow to the selected point
-                self.drop_box()
+                self.drop_box_RHS()
 
             elif (self.box_polarity == 1): #box to be dropped on LHS
                 self.line_following_combined(1, self.select_drop_point(1)) #line follow to selected drop point
-                self.drop_box
+                self.drop_box_LHS()
 
             
 
@@ -193,7 +198,16 @@ class LF:
         sleep(3.15)
         self.stop()
 
-    def drop_box(self):
+    def drop_box_RHS(self):
+        self.turn_left_90()
+        sleep(0.5)
+        while True:
+            mid_left, mid_right, front_left, front_right = self.read_sensors()
+            self.follow_line(mid_left, mid_right)
+            if (front_left > 0.5) or (front_right > 0.5):
+                self.stop()
+                break
+            sleep(0.01)
         #code to move forward, position properly and drop the box
         pass
 
@@ -318,6 +332,8 @@ class LF:
                 sleep(0.01)
 
     def line_following_combined_old(self, desired_region, desired_stage): #for the lower regions only (currently) --> add check for trafic light for top regions
+            self.front_left_readings = []
+            self.front_right_readings = []
             if (desired_stage == self.current_stage) and (desired_region == self.current_region): #agv is where it wants to be
                 return 
     
@@ -512,6 +528,35 @@ class LF:
         self.stop()
         sleep(0.5)
         self.turn_left_90()   
+        return
+
+    def grabber_test_RHS(self):
+        self.turn_left_90()
+        self.stop()
+        sleep(0.5)
+        elapsed = 0
+        time_dur = 1
+        while elapsed < time_dur:
+            mid_left, mid_right, front_left, front_right = self.read_sensors()
+            self.follow_line(mid_left, mid_right)
+            print("elapsed: ", elapsed)
+        
+            sleep(0.01)
+            elapsed += 0.01
+        self.stop()
+        sleep(0.5)
+        self.reverse()
+        sleep(0.5)
+        self.stop()
+        self.turn_left_180()
+        sleep(0.5)
+        while front_right < 0.5:
+            mid_left, mid_right, front_left, front_right = self.read_sensors()
+
+            self.follow_line(mid_left, mid_right)
+        self.stop()
+        sleep(0.5)
+        self.turn_right_90()   
         return
 
         
