@@ -57,7 +57,7 @@ class LF:
         sleep(1)
         self.line_following_combined_old(2,2)
         sleep(1)
-        self.turn_left_180()
+        self.point_turn_right_at_center()
         sleep(1)
         self.line_following_combined_old(0,0)
 
