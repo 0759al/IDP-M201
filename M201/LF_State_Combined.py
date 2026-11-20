@@ -53,12 +53,14 @@ class LF:
     def navigation_test(self):
         self.line_following_combined_old(1,3)
         sleep(1)
-        self.turn_left_180()
+        self.grabber_test_LHS()
         sleep(1)
-        self.line_following_combined_old(2,2)
-        sleep(1)
-        self.point_turn_right_at_center()
-        sleep(1)
+        # self.turn_left_180()
+        # sleep(1)
+        # self.line_following_combined_old(2,2)
+        # sleep(1)
+        # self.turn_left_180()
+        # sleep(1)
         self.line_following_combined_old(0,0)
 
     def turn_test(self):
@@ -151,37 +153,37 @@ class LF:
     def turn_right_90(self):
         self.L_Motor.Forward(80)
         self.R_Motor.Forward(21)
-        sleep(2.05) 
+        sleep(2) 
         self.stop()      
 
     def turn_left_90(self):
         self.L_Motor.Forward(21)
         self.R_Motor.Forward(80)
-        sleep(2.05)
+        sleep(2.3)
         self.stop()     
 
     def point_turn_left_at_center(self):
-        self.L_Motor.Forward(55)
-        self.R_Motor.Forward(55)
+        self.L_Motor.Forward(80)
+        self.R_Motor.Forward(80)
         sleep(0.7)
         self.L_Motor.Reverse(55)
         self.R_Motor.Forward(55)
         sleep(1.55)
         self.L_Motor.Reverse(60)
         self.R_Motor.Reverse(60)
-        sleep(0.6)
+        sleep(0.9)
         self.stop()
 
     def point_turn_right_at_center(self):
-        self.L_Motor.Forward(55)
-        self.R_Motor.Forward(55)
-        sleep(0.9)
+        self.L_Motor.Forward(80)
+        self.R_Motor.Forward(80)
+        sleep(0.7)
         self.L_Motor.Forward(55)
         self.R_Motor.Reverse(55)
-        sleep(1.35)
+        sleep(1.25)
         self.L_Motor.Reverse(60)
         self.R_Motor.Reverse(60)
-        sleep(0.6)
+        sleep(0.9)
         self.stop() 
 
 
@@ -190,29 +192,6 @@ class LF:
         self.R_Motor.Forward(55)
         sleep(3.15)
         self.stop()
-
-    def grabber_test(self):
-        while True:
-            mid_left, mid_right, front_left, front_right = self.read_sensors()
-            if (front_left > 0.5):
-                self.turn_left_90()
-                elapsed = 0
-                time_dur = 1.5
-                while elapsed < time_dur:
-                        
-                    self.follow_line(self, mid_left, mid_right)
-                
-                    self.sleep(0.01)
-                    elapsed += 0.01
-                self.stop()
-                self.sleep(0.5)
-                self.reverse()
-                self.sleep(0.5)
-                while front_right < 0.5:            
-                    self.follow_line(self, mid_left, mid_right)
-                self.stop()
-                self.sleep(0.5)
-                self.turn_right_90()        
 
     def drop_box(self):
         #code to move forward, position properly and drop the box
@@ -367,11 +346,15 @@ class LF:
             #Turn the required direction
             if (self.current_stage == 0): #At centre, turn required direction
                 if (desired_region == 1): 
-                    self.turn_left_90()
+                    self.point_turn_left_at_center()
                     turn_sensor = 3
                 elif (desired_region == 2): 
-                    self.turn_right_90()
+                    self.point_turn_right_at_center()
                     turn_sensor = 2
+                self.front_left_readings = []
+                self.front_right_readings = []
+                sleep(0.2)
+
     
             elif (self.current_stage > desired_stage): #Moving towards the centre 
                 if (self.current_region == 1): 
@@ -502,7 +485,34 @@ class LF:
 
 
 
+    def grabber_test_LHS(self):
+        self.turn_right_90()
+        self.stop()
+        sleep(0.5)
+        elapsed = 0
+        time_dur = 1
+        while elapsed < time_dur:
+            mid_left, mid_right, front_left, front_right = self.read_sensors()
+            self.follow_line(mid_left, mid_right)
+            print("elapsed: ", elapsed)
+        
+            sleep(0.01)
+            elapsed += 0.01
+        self.stop()
+        sleep(0.5)
+        self.reverse()
+        sleep(0.5)
+        self.stop()
+        self.turn_left_180()
+        sleep(0.5)
+        while front_left < 0.5:
+            mid_left, mid_right, front_left, front_right = self.read_sensors()
 
+            self.follow_line(mid_left, mid_right)
+        self.stop()
+        sleep(0.5)
+        self.turn_left_90()   
+        return
 
         
     def hall_sensor_check(self):

@@ -483,7 +483,28 @@ class LF:
 
 
 
-
+    def grabber_test(self):
+        while True:
+            mid_left, mid_right, front_left, front_right = self.read_sensors()
+            if (front_left > 0.5):
+                self.turn_left_90()
+                elapsed = 0
+                time_dur = 1.5
+                while elapsed < time_dur:
+                        
+                    self.follow_line(self, mid_left, mid_right)
+                
+                    self.sleep(0.01)
+                    elapsed += 0.01
+                self.stop()
+                self.sleep(0.5)
+                self.reverse()
+                self.sleep(0.5)
+                while front_right < 0.5:            
+                    self.follow_line(self, mid_left, mid_right)
+                self.stop()
+                self.sleep(0.5)
+                self.turn_right_90()   
 
         
     def hall_sensor_check(self):
