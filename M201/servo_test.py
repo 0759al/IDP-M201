@@ -46,12 +46,10 @@ def test_positions():
    while True:
 
        print("Move to 40")
-       servo1.set_angle(40)
-       time.sleep(2)
-
-       print("Move to 75")
        servo1.set_angle(75)
        time.sleep(2)
+
+      
  
     #    print("Move to 135° (centre)")
     #    servo1.set_angle(135)
