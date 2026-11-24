@@ -739,10 +739,13 @@ class LF:
 
         
     def hall_sensor_check(self):
-        # Placeholder for hall sensor reading logic
-        # This function should return the hall sensor value
-        hall_sensor_value = 0  # Replace with actual hall sensor reading
-        return hall_sensor_value
+        raw_value = self.hall_sensor.read_u16() - 39900
+        if raw_value > 1200:
+            self.box_polarity = 1
+        elif raw_value < -1200:
+            self.box_polarity = -1
+        else:
+            self.box_polarity = 0
 
     def master_check_bays(self):
         junction_count = 0
@@ -751,14 +754,9 @@ class LF:
             if self.box_polarity == 0: #no box has been found yet
                 self.aligning()
                 junction_count += 1
-            if self.hall_sensor_check() > 0.5: #TODO Replace with actual hall sensor reading
-                #grab box function
-                #set box.polarity = +1
-                pass
-            if self.hall_sensor_check() < -0.5: #TODO Replace with actual hall sensor reading
-                #grab box function
-                #set box.polarity = -1  
-                pass
+                self.hall_sensor_check()
+            if self.box_polarity != 0: #TODO Replace with actual hall sensor reading
+                self.grab_box()
             else:
                 #no box has been found yet
                 pass
