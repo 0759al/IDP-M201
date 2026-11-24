@@ -46,6 +46,15 @@ class Servo:
        duty = int(Servo.MIN_DUTY + (angle / 270) * (Servo.MAX_DUTY - Servo.MIN_DUTY))
        self.servo.duty_u16(duty)
 
+    def grab_box(self):
+        self.set_angle(80)
+        sleep(0.5)
+        self.set_angle(67)
+
+    def release_box(self):
+        self.set_angle(67)
+        sleep(0.5)
+        self.set_angle(80)
 
 class LF:
     def __init__(self):
@@ -65,6 +74,7 @@ class LF:
         self.IR_Front_Right = Pin(20, Pin.IN)
         self.IR_Front_Left = Pin(21, Pin.IN)
         self.Traffic_Light_Sensor = Pin(9, Pin.IN)
+        self.servo = Servo(Pin(15))
     
         self.L_Motor = Motor(dirPin=4, PWMPin=5)
         self.R_Motor = Motor(dirPin=7, PWMPin=6)
@@ -75,22 +85,23 @@ class LF:
         self.front_right_readings = []
 
     def navigation_test(self):
-        self.line_following_combined_old(1,3)
+        self.servo.set_angle(80)
+        self.line_following_combined_old(2,3)
         sleep(1)
-        self.grabber_test_LHS()
+        self.grabber_test_RHS()
         sleep(1)
         self.line_following_combined_old(2,2)
         sleep(1)
         self.drop_box()
         sleep(1)
-        self.line_following_combined_old(2,3)
-        sleep(1)
-        self.grabber_test_RHS()
-        sleep(1)
-        self.line_following_combined_old(2,1)
-        sleep(1)
-        self.drop_box()
-        sleep(1)
+        # self.line_following_combined_old(2,3)
+        # sleep(1)
+        # self.grabber_test_RHS()
+        # sleep(1)
+        # self.line_following_combined_old(2,1)
+        # sleep(1)
+        # self.drop_box()
+        # sleep(1)
         self.line_following_combined_old(0,0)
 
     def turn_test(self):
@@ -181,55 +192,59 @@ class LF:
         self.R_Motor.off()
 
     def turn_right_90(self):
-        self.L_Motor.Forward(80)
+        self.L_Motor.Forward(83)
         self.R_Motor.Forward(21)
-        sleep(2) 
+        sleep(2.15)
         self.stop()      
 
     def turn_left_90(self):
         self.L_Motor.Forward(21)
-        self.R_Motor.Forward(80)
-        sleep(2.3)
+        self.R_Motor.Forward(83)
+        sleep(2.8)
         self.stop()     
+    
+    def grab_box(self):
+        self.servo.set_angle(83)
+        sleep(0.5)
+        self.servo.set_angle(59)
+
+    def release_box(self):
+        self.servo.set_angle(59)
+        sleep(0.5)
+        self.servo.set_angle(83)
 
     def point_turn_left_at_center(self):
         self.L_Motor.Forward(80)
         self.R_Motor.Forward(80)
-        sleep(0.7)
-        self.L_Motor.Reverse(55)
-        self.R_Motor.Forward(55)
-        sleep(1.55)
+        sleep(0.8)
+        self.L_Motor.Reverse(60)
+        self.R_Motor.Forward(60)
+        sleep(1.7)
         self.L_Motor.Reverse(60)
         self.R_Motor.Reverse(60)
         sleep(0.9)
         self.stop()
 
-    def grab_box(self):
-        Servo.set_angle(70)
-        sleep(0.5)
-        Servo.set_angle(45)
-
-    def release_box(self):
-        Servo.set_angle(70)
-        sleep(0.5)
-
     def point_turn_right_at_center(self):
         self.L_Motor.Forward(80)
         self.R_Motor.Forward(80)
-        sleep(0.7)
-        self.L_Motor.Forward(55)
-        self.R_Motor.Reverse(55)
+        sleep(0.8)
+        self.L_Motor.Forward(60)
+        self.R_Motor.Reverse(60)
         sleep(1.25)
         self.L_Motor.Reverse(60)
         self.R_Motor.Reverse(60)
         sleep(0.9)
         self.stop() 
 
+    def slow_forward(self):
+        self.L_Motor.Forward(40)
+        self.R_Motor.Forward(40)
 
     def turn_left_180(self):
-        self.L_Motor.Reverse(55)
-        self.R_Motor.Forward(55)
-        sleep(3.05)
+        self.L_Motor.Reverse(60)
+        self.R_Motor.Forward(60)
+        sleep(3.35)
         self.stop()
 
     def drop_box(self):
@@ -612,10 +627,10 @@ class LF:
         #line-follow until next junction, then stop and turn left/right
 
         if (self.current_region == 1 or self.current_region == 4): #Far Left Bay or Ramp Right Bay
-            self.turn_right_90()
+            self.point_turn_right_at_center()
             right_dir = True
         if (self.current_region == 2 or self.current_region == 3): #Far Right Bay or Ramp Left Bay
-            self.turn_left_90()
+            self.point_turn_left_at_center()
             right_dir = False
         time_dur = 1
         # Arbitrary time duration for safeguarding
@@ -684,10 +699,13 @@ class LF:
         
             sleep(0.01)
             elapsed += 0.01
+        self.slow_forward()
+        sleep(0.2)
         self.stop()
         sleep(0.5)
+        self.servo.grab_box()
         self.reverse()
-        sleep(0.5)
+        sleep(2.5)
         self.stop()
         self.turn_left_180()
         sleep(0.5)
@@ -702,10 +720,13 @@ class LF:
 
         
     def hall_sensor_check(self):
-        # Placeholder for hall sensor reading logic
-        # This function should return the hall sensor value
-        hall_sensor_value = 0  # Replace with actual hall sensor reading
-        return hall_sensor_value
+        raw_value = self.hall_sensor.read_u16() - 39900
+        if raw_value > 1200:
+            self.box_polarity = 1
+        elif raw_value < -1200:
+            self.box_polarity = -1
+        else:
+            self.box_polarity = 0
 
     def master_check_bays(self):
         junction_count = 0
@@ -714,14 +735,9 @@ class LF:
             if self.box_polarity == 0: #no box has been found yet
                 self.aligning()
                 junction_count += 1
-            if self.hall_sensor_check() > 0.5: #TODO Replace with actual hall sensor reading
-                #grab box function
-                #set box.polarity = +1
-                pass
-            if self.hall_sensor_check() < -0.5: #TODO Replace with actual hall sensor reading
-                #grab box function
-                #set box.polarity = -1  
-                pass
+                self.hall_sensor_check()
+            if self.box_polarity != 0: #TODO Replace with actual hall sensor reading
+                self.grab_box()
             else:
                 #no box has been found yet
                 pass

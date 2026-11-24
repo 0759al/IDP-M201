@@ -44,10 +44,13 @@ servo1 = Servo(Pin(15)) # Connected to Servo 1
   
 def test_positions():
    while True:
+        print("Move to 80")
+        servo1.set_angle(80)
+        time.sleep(2)
 
-       print("Move to 40")
-       servo1.set_angle(75)
-       time.sleep(2)
+        # print("Move to 67")
+        # servo1.set_angle(67)
+        # time.sleep(2)
 
       
  
