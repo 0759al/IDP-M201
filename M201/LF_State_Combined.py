@@ -79,6 +79,7 @@ class LF:
         self.stop_button.irq(handler=self.button_handler, trigger=Pin.IRQ_FALLING)
 
         self.servo = Servo(Pin(15))
+        self.hall_sensor = ADC(Pin(28))
     
         self.L_Motor = Motor(dirPin=4, PWMPin=5)
         self.R_Motor = Motor(dirPin=7, PWMPin=6)
