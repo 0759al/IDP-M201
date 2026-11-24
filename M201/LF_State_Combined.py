@@ -1,6 +1,6 @@
 #from tracemalloc import stop
 
-from machine import Pin, PWM, Timer
+from machine import Pin, PWM, Timer, ADC
 from time import sleep
 
 
@@ -93,15 +93,15 @@ class LF:
         print(f"button: {pin}")
 
     def navigation_test(self):
-        self.servo.set_angle(85)
-        self.line_following_combined_old(2,3)
+        # self.servo.set_angle(85)
+        self.line_following_combined_old(1,3)
         sleep(1)
-        self.grabber_test_RHS()
-        sleep(1)
-        self.line_following_combined_old(2,2)
-        sleep(1)
-        self.drop_box()
-        sleep(1)
+        self.master_check_bays()
+        # sleep(1)
+        # self.line_following_combined_old(2,2)
+        # sleep(1)
+        # self.drop_box()
+        # sleep(1)
         # self.line_following_combined_old(2,3)
         # sleep(1)
         # self.grabber_test_RHS()
@@ -237,7 +237,7 @@ class LF:
         sleep(0.8)
         self.L_Motor.Reverse(60)
         self.R_Motor.Forward(60)
-        sleep(1.7)
+        sleep(1.8)
         self.L_Motor.Reverse(60)
         self.R_Motor.Reverse(60)
         sleep(0.9)
@@ -249,7 +249,7 @@ class LF:
         sleep(0.8)
         self.L_Motor.Forward(60)
         self.R_Motor.Reverse(60)
-        sleep(1.25)
+        sleep(1.35)
         self.L_Motor.Reverse(60)
         self.R_Motor.Reverse(60)
         sleep(0.9)
@@ -260,8 +260,8 @@ class LF:
         self.R_Motor.Forward(40)
 
     def turn_left_180(self):
-        self.L_Motor.Reverse(60)
-        self.R_Motor.Forward(60)
+        self.L_Motor.Reverse(62)
+        self.R_Motor.Forward(62)
         sleep(3.5)
         self.stop()
 
@@ -600,11 +600,11 @@ class LF:
 
     def aligning(self):
         if (self.current_region == 1 or self.current_region == 4): #Far Left Bay or Ramp Right Bay
-            self.turn_right_90()
+            self.point_turn_right_at_center()
         if (self.current_region == 2 or self.current_region == 3): #Far Right Bay or Ramp Left Bay
-            self.turn_left_90()
+            self.point_turn_left_at_center()
         elapsed = 0
-        time_dur = 1.7
+        time_dur = 2.8
         while elapsed < time_dur:
         
             mid_left, mid_right, front_left, front_right = self.read_sensors()
@@ -616,61 +616,59 @@ class LF:
         
         # Stop before turning around
         self.stop()
-        sleep(1)
+        sleep(0.5)
 
 
     def back_on_track(self):
         self.reverse()
-        sleep(0.3)
+        sleep(2)
         self.turn_left_180()
-        elapsed = 0
-        time_dur = 2
-        # Arbitrary time duration for safeguarding
-
-        while elapsed < time_dur:
+        sleep(0.5)
+        
+        mid_left, mid_right, front_left, front_right = self.read_sensors()
+        while front_right<0.5 and front_left<0.5:
         
             mid_left, mid_right, front_left, front_right = self.read_sensors()
         
             self.follow_line(mid_left, mid_right)
         
             sleep(0.01)
-            elapsed += 0.01
-            if front_left > 0.5 and front_right > 0.5:
-                break
         
         self.stop()
-        sleep(0.3)
+        sleep(0.5)
     
     def next_junction(self):
         #this function assumes you are stopped (after detecting a junction) at the end of the route, then turn left/right,
         #line-follow until next junction, then stop and turn left/right
 
         if (self.current_region == 1 or self.current_region == 4): #Far Left Bay or Ramp Right Bay
-            self.turn_right_90()
+            self.point_turn_right_at_center()
             right_dir = True
+            
         if (self.current_region == 2 or self.current_region == 3): #Far Right Bay or Ramp Left Bay
-            self.turn_left_90()
+            self.point_turn_left_at_center()
             right_dir = False
-        time_dur = 1
+        elapsed = 0
+        time_dur = 2
         # Arbitrary time duration for safeguarding
 
         while elapsed < time_dur:
-        
+            front_left_readings = []
+            front_right_readings = []
             mid_left, mid_right, front_left, front_right = self.read_sensors()
         
             self.follow_line(mid_left, mid_right)
         
             sleep(0.01)
             elapsed += 0.01
-            if front_left > 0.5 and front_right > 0.5:
+            if front_left > 0.5 or front_right > 0.5:
+                sleep(0.3)
                 break
         
         self.stop()
-        sleep(0.3)
-        if right_dir:
-            self.turn_right_90()
-        else:
-            self.turn_left_90()
+        sleep(0.5)
+        
+        
 
 
 
@@ -754,6 +752,7 @@ class LF:
             if self.box_polarity == 0: #no box has been found yet
                 self.aligning()
                 junction_count += 1
+                sleep(3)
                 self.hall_sensor_check()
             if self.box_polarity != 0: #TODO Replace with actual hall sensor reading
                 self.grab_box()
@@ -761,15 +760,17 @@ class LF:
                 #no box has been found yet
                 pass
             self.back_on_track()
-            if self.box_polarity == 0: #no box has been found yet
+            if self.box_polarity == 0 and junction_count != 6: #no box has been found yet
                 self.next_junction() #no box has been found yet
-            if self.box_polarity != 0: #box has been found
+            elif self.box_polarity != 0: #box has been found
                 break
         if self.current_region == 1 or self.current_region == 4:
-            self.turn_right_90()
+            self.point_turn_left_at_center()
         if self.current_region == 2 or self.current_region == 3:
-            self.turn_left_90()
-        turn_at_count = junction_count - 1
+            self.point_turn_right_at_center()
+        turn_at_count = junction_count
+        self.stop()
+        sleep(1)
         while turn_at_count > 0:
             
             mid_left, mid_right, front_left, front_right = self.read_sensors()
@@ -777,7 +778,6 @@ class LF:
             self.follow_line(mid_left, mid_right)
         
             sleep(0.01)
-            elapsed += 0.01
             if switch and (front_left > 0.5 or front_right > 0.5):
                 turn_at_count -= 1
                 switch = False
@@ -787,6 +787,8 @@ class LF:
         if turn_at_count == 0:
             self.stop()
             sleep(1)
+            self.forward()
+            sleep(0.5)
         
         
 
