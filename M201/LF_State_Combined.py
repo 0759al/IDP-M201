@@ -47,14 +47,14 @@ class Servo:
        self.servo.duty_u16(duty)
 
     def grab_box(self):
-        self.set_angle(80)
+        self.set_angle(85)
         sleep(0.5)
         self.set_angle(67)
 
     def release_box(self):
         self.set_angle(67)
         sleep(0.5)
-        self.set_angle(80)
+        self.set_angle(85)
 
 class LF:
     def __init__(self):
@@ -74,6 +74,10 @@ class LF:
         self.IR_Front_Right = Pin(20, Pin.IN)
         self.IR_Front_Left = Pin(21, Pin.IN)
         self.Traffic_Light_Sensor = Pin(9, Pin.IN)
+        
+        self.stop_button = Pin(22, Pin.IN)
+        self.stop_button.irq(handler=self.button_handler, trigger=Pin.IRQ_FALLING)
+
         self.servo = Servo(Pin(15))
     
         self.L_Motor = Motor(dirPin=4, PWMPin=5)
@@ -83,9 +87,12 @@ class LF:
         self.mid_right_readings = []
         self.front_left_readings = []
         self.front_right_readings = []
+        
+    def button_handler(self, pin): #https://stackoverflow.com/questions/41272186/python-is-there-a-quick-way-to-break-out-of-all-functions-return-to-main-loop
+        print(f"button: {pin}")
 
     def navigation_test(self):
-        self.servo.set_angle(80)
+        self.servo.set_angle(85)
         self.line_following_combined_old(2,3)
         sleep(1)
         self.grabber_test_RHS()
@@ -193,25 +200,35 @@ class LF:
 
     def turn_right_90(self):
         self.L_Motor.Forward(83)
-        self.R_Motor.Forward(21)
-        sleep(2.15)
+        self.R_Motor.Forward(20)
+        sleep(2.15) 
         self.stop()      
 
     def turn_left_90(self):
-        self.L_Motor.Forward(21)
+        self.L_Motor.Forward(20)
         self.R_Motor.Forward(83)
-        sleep(2.8)
+        sleep(2.7)
         self.stop()     
     
     def grab_box(self):
+        '''
         self.servo.set_angle(83)
         sleep(0.5)
-        self.servo.set_angle(59)
+        self.servo.set_angle(40)
+        '''
+        for i in range(8):
+            self.servo.set_angle(85-5*i)
+            sleep(0.1)
 
     def release_box(self):
-        self.servo.set_angle(59)
+        '''
+        self.servo.set_angle(40)
         sleep(0.5)
         self.servo.set_angle(83)
+        '''
+        for i in range(8):
+            self.servo.set_angle(50+5*i)
+            sleep(0.1)
 
     def point_turn_left_at_center(self):
         self.L_Motor.Forward(80)
@@ -244,7 +261,7 @@ class LF:
     def turn_left_180(self):
         self.L_Motor.Reverse(60)
         self.R_Motor.Forward(60)
-        sleep(3.35)
+        sleep(3.5)
         self.stop()
 
     def drop_box(self):
@@ -286,6 +303,7 @@ class LF:
             self.reverse()
             print("reversing")
             if (mid_left > 0.5) and (mid_right > 0.5):
+                sleep(0.5) #continue reversing a little longer
                 self.stop()
                 print("stopped")
                 break
@@ -627,10 +645,10 @@ class LF:
         #line-follow until next junction, then stop and turn left/right
 
         if (self.current_region == 1 or self.current_region == 4): #Far Left Bay or Ramp Right Bay
-            self.point_turn_right_at_center()
+            self.turn_right_90()
             right_dir = True
         if (self.current_region == 2 or self.current_region == 3): #Far Right Bay or Ramp Left Bay
-            self.point_turn_left_at_center()
+            self.turn_left_90()
             right_dir = False
         time_dur = 1
         # Arbitrary time duration for safeguarding
@@ -699,11 +717,11 @@ class LF:
         
             sleep(0.01)
             elapsed += 0.01
-        self.slow_forward()
-        sleep(0.2)
+        #self.slow_forward()
+        #sleep(0.1)
         self.stop()
         sleep(0.5)
-        self.servo.grab_box()
+        self.grab_box()
         self.reverse()
         sleep(2.5)
         self.stop()
@@ -720,13 +738,10 @@ class LF:
 
         
     def hall_sensor_check(self):
-        raw_value = self.hall_sensor.read_u16() - 39900
-        if raw_value > 1200:
-            self.box_polarity = 1
-        elif raw_value < -1200:
-            self.box_polarity = -1
-        else:
-            self.box_polarity = 0
+        # Placeholder for hall sensor reading logic
+        # This function should return the hall sensor value
+        hall_sensor_value = 0  # Replace with actual hall sensor reading
+        return hall_sensor_value
 
     def master_check_bays(self):
         junction_count = 0
@@ -735,9 +750,14 @@ class LF:
             if self.box_polarity == 0: #no box has been found yet
                 self.aligning()
                 junction_count += 1
-                self.hall_sensor_check()
-            if self.box_polarity != 0: #TODO Replace with actual hall sensor reading
-                self.grab_box()
+            if self.hall_sensor_check() > 0.5: #TODO Replace with actual hall sensor reading
+                #grab box function
+                #set box.polarity = +1
+                pass
+            if self.hall_sensor_check() < -0.5: #TODO Replace with actual hall sensor reading
+                #grab box function
+                #set box.polarity = -1  
+                pass
             else:
                 #no box has been found yet
                 pass
@@ -779,4 +799,5 @@ class LF:
         #when find a box, grab it
         #check the polarity of the box, and set box_polarity variable
         pass
+
 
