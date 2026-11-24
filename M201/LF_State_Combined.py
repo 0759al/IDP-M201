@@ -134,7 +134,7 @@ class LF:
             dest = self.available_regions.pop(0)
 
             self.line_following_combined(dest, 3) #Line follow to bays
-            self.check_bays() #Find/Grab box
+            self.master_check_bays() #Find/Grab box
 
             if (self.box_polarity == -1): #box to be dropped on RHS
                 self.line_following_combined(2, self.select_drop_point(2)) #line follow to the selected point
@@ -432,7 +432,7 @@ class LF:
 
 
         if (desired_region > 2): #Going up the ramp
-            self.wait_for_traffic_light()
+            self.traffic_light()
             count = 0 #Junction counter
             update = True #Track if updated recently
             while True:
@@ -609,20 +609,20 @@ class LF:
         
             mid_left, mid_right, front_left, front_right = self.read_sensors()
         
-            self.follow_line(self, mid_left, mid_right)
+            self.follow_line(mid_left, mid_right)
         
-            self.sleep(0.01)
+            sleep(0.01)
             elapsed += 0.01
         
         # Stop before turning around
         self.stop()
-        self.sleep(1)
+        sleep(1)
 
 
     def back_on_track(self):
         self.reverse()
-        self.sleep(0.3)
-        self.turn_around()
+        sleep(0.3)
+        self.turn_left_180()
         elapsed = 0
         time_dur = 2
         # Arbitrary time duration for safeguarding
@@ -639,7 +639,7 @@ class LF:
                 break
         
         self.stop()
-        self.sleep(0.3)
+        sleep(0.3)
     
     def next_junction(self):
         #this function assumes you are stopped (after detecting a junction) at the end of the route, then turn left/right,
@@ -666,7 +666,7 @@ class LF:
                 break
         
         self.stop()
-        self.sleep(0.3)
+        sleep(0.3)
         if right_dir:
             self.turn_right_90()
         else:
@@ -786,7 +786,7 @@ class LF:
 
         if turn_at_count == 0:
             self.stop()
-            self.sleep(1)
+            sleep(1)
         
         
 
