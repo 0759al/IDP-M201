@@ -202,34 +202,25 @@ class LF:
     def turn_right_90(self):
         self.L_Motor.Forward(83)
         self.R_Motor.Forward(20)
-        sleep(2.15) 
+        sleep(2.1) 
         self.stop()      
 
     def turn_left_90(self):
         self.L_Motor.Forward(20)
         self.R_Motor.Forward(83)
-        sleep(2.7)
+        sleep(2.55)
         self.stop()     
     
     def grab_box(self):
-        '''
-        self.servo.set_angle(83)
+        self.servo.set_angle(110)
         sleep(0.5)
-        self.servo.set_angle(40)
-        '''
-        for i in range(8):
-            self.servo.set_angle(85-5*i)
-            sleep(0.1)
+        self.servo.set_angle(68)
+        
 
     def release_box(self):
-        '''
-        self.servo.set_angle(40)
+        self.servo.set_angle(68)
         sleep(0.5)
-        self.servo.set_angle(83)
-        '''
-        for i in range(8):
-            self.servo.set_angle(50+5*i)
-            sleep(0.1)
+        self.servo.set_angle(110)
 
     def point_turn_left_at_center(self):
         self.L_Motor.Forward(80)
@@ -262,7 +253,7 @@ class LF:
     def turn_left_180(self):
         self.L_Motor.Reverse(62)
         self.R_Motor.Forward(62)
-        sleep(3.5)
+        sleep(3.2)
         self.stop()
 
     def drop_box(self):
@@ -604,7 +595,7 @@ class LF:
         if (self.current_region == 2 or self.current_region == 3): #Far Right Bay or Ramp Left Bay
             self.point_turn_left_at_center()
         elapsed = 0
-        time_dur = 2.8
+        time_dur = 2.6
         while elapsed < time_dur:
         
             mid_left, mid_right, front_left, front_right = self.read_sensors()
@@ -621,7 +612,7 @@ class LF:
 
     def back_on_track(self):
         self.reverse()
-        sleep(2)
+        sleep(3)
         self.turn_left_180()
         sleep(0.5)
         
@@ -642,11 +633,17 @@ class LF:
         #line-follow until next junction, then stop and turn left/right
 
         if (self.current_region == 1 or self.current_region == 4): #Far Left Bay or Ramp Right Bay
-            self.point_turn_right_at_center()
+            self.turn_right_90()
+            self.reverse()
+            sleep(1)
+            self.stop()
             right_dir = True
             
         if (self.current_region == 2 or self.current_region == 3): #Far Right Bay or Ramp Left Bay
-            self.point_turn_left_at_center()
+            self.turn_left_90()
+            self.reverse()
+            sleep(1)
+            self.stop
             right_dir = False
         elapsed = 0
         time_dur = 2
