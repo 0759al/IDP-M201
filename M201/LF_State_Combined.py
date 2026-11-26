@@ -138,10 +138,7 @@ class LF:
 
         '''
         self.moving = True
-<<<<<<< HEAD
         self.available_regions = [1]
-=======
->>>>>>> b49583f3368fa7ea2bafcae8af694ead7c4c5855
         while (len(self.available_regions) > 0):
             dest = self.available_regions.pop(0)
 
@@ -161,12 +158,9 @@ class LF:
                 # self.drop_box_LHS()
                 self.drop_box_new()
         self.moving = False
-<<<<<<< HEAD
         self.stop()
         return
         
-=======
->>>>>>> b49583f3368fa7ea2bafcae8af694ead7c4c5855
 
             
 
@@ -307,11 +301,7 @@ class LF:
         sleep(1.95)
         self.L_Motor.Reverse(60)
         self.R_Motor.Reverse(60)
-<<<<<<< HEAD
         sleep(1.0)
-=======
-        sleep(1)
->>>>>>> b49583f3368fa7ea2bafcae8af694ead7c4c5855
         self.stop()
 
     def point_turn_right_at_center(self):
@@ -390,22 +380,14 @@ class LF:
             sleep(0.01)
 
         self.stop()
-<<<<<<< HEAD
         self.reverse()
         sleep(0.4)
         self.stop()
-=======
->>>>>>> b49583f3368fa7ea2bafcae8af694ead7c4c5855
         self.release_box()
         sleep(0.5)
         
         elapsed = 0
-<<<<<<< HEAD
         self.reset_running_average()
-=======
-        self.mid_left_readings = []
-        self.mid_right_readings = []
->>>>>>> b49583f3368fa7ea2bafcae8af694ead7c4c5855
         while True:
             mid_left, mid_right, front_left, front_right = self.read_sensors()
             self.reverse()
@@ -414,11 +396,7 @@ class LF:
 
             self.reverse_line_follow(mid_left, mid_right)
             
-<<<<<<< HEAD
             if (front_left > 0.5 or front_right > 0.5) and elapsed > 0.5:
-=======
-            if front_left > 0.5 or front_right > 0.5:
->>>>>>> b49583f3368fa7ea2bafcae8af694ead7c4c5855
                 self.stop()
                 print("stopped")
                 return
@@ -700,11 +678,7 @@ class LF:
         if (self.current_region == 2 or self.current_region == 3): #Far Right Bay or Ramp Left Bay
             self.point_turn_left_at_center()
         elapsed = 0
-<<<<<<< HEAD
         time_dur = 2.75 #change if needing to get closer
-=======
-        time_dur = 2.7 #change if needing to get closer
->>>>>>> b49583f3368fa7ea2bafcae8af694ead7c4c5855
         while elapsed < time_dur:
         
             mid_left, mid_right, front_left, front_right = self.read_sensors()
@@ -882,7 +856,6 @@ class LF:
             elif self.box_polarity != 0: #box has been found
                 break
         if self.current_region == 1 or self.current_region == 4:
-<<<<<<< HEAD
             self.fast_reverse()
             sleep(0.5)
             self.turn_left_90()
@@ -894,19 +867,6 @@ class LF:
             sleep(0.5)
             self.turn_right_90()
             self.fast_reverse()
-=======
-            self.fast_reverse()
-            sleep(0.7)
-            self.point_turn_left_at_center()
-            self.fast_reverse()
-            sleep(0.8)
-            self.stop()
-        if self.current_region == 2 or self.current_region == 3:
-            self.fast_reverse()
-            sleep(0.7)
-            self.point_turn_right_at_center()
-            self.fast_reverse()
->>>>>>> b49583f3368fa7ea2bafcae8af694ead7c4c5855
             sleep(0.8)
             self.stop()
             sleep(2)
