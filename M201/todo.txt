@@ -1,0 +1,20 @@
+Mech:
+add the dropping mechanism
+try new grabbers w/ smaller holes
+hall sensor mount + box pusher
+battery mount
+ir mount
+
+Electrical:
+solder red/green leds
+
+
+Software:
+Redo codebase
+remove un necesary movements
+Fix starting sequence
+Redo turning (tighter)
+Line follow to end of line when grabbing
+Red/green lights for boxes
+Adjust yellow led to turn on/off when moving
+
