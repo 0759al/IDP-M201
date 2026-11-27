@@ -51,6 +51,7 @@ class LF:
         self.available_drop_points = [[], [1,2],[1,2],[],[]] #indexed by region, then stage --> only regions 1 and 2 have drop off points
         self.current_stage = 0
         self.prev_stage = 0
+        self.prev_region = 0
         self.MIN_DUTY = 1638 # 0°
         self.MID_DUTY = 4915 # 135°
         self.MAX_DUTY = 8192 # 270°
@@ -418,6 +419,121 @@ class LF:
         return mid_left, mid_right, front_left, front_right
 
     def navigation(self, desired_region, desired_stage): #for the lower regions only (currently) --> add check for trafic light for top regions
+            self.reset_running_average()
+
+            #Initial checks
+            if (desired_region == 0) or (desired_stage == 0): #The start is the only place where either stage or region is zero, therefore both must be zero to find a valid state
+                desired_region = 0
+                desired_stage = 0 
+
+            if (desired_stage == self.current_stage) and (desired_region == self.current_region): #agv is where it wants to be
+                return 
+            
+            if (desired_region != self.current_region) and (self.current_region != 0):
+                self.navigation(0, 0) #return to the start, before then line following out again
+                self.prev_stage = 0
+
+
+            print(f'Current Region: {self.current_region}, Desired Region: {desired_region}')
+            print(f'Current Stage: {self.current_stage}, Desired Stage: {desired_stage}')
+
+            #Find number of junctions to stop at
+            if (desired_region > 2): stop_count = 2 #+1 for boundary of the start square, then the stopping line
+            else:
+                stop_count = abs(self.current_stage - desired_stage)
+                if (desired_region == 0) or (self.current_region == 0): stop_count += 2 # +1 for bottom corner, +1 for boundary of start box
+            print(f'stop count: {stop_count}')
+
+            
+            #Turn the required direction
+            if (self.current_stage == 0): #At centre, turn required direction
+                if (self.prev_region == 0): #Starting at centre
+                    if (desired_region == 1): 
+                        self.point_turn_left_at_center()
+                        turn_sensor = 3
+                    elif (desired_region == 2): 
+                        self.point_turn_right_at_center()
+                        turn_sensor = 2
+
+                elif (self.prev_region == 1):
+                    if (desired_region > 2):
+                        self.point_turn_left_at_center()
+
+                elif (self.prev_region == 2):
+                    if (desired_region > 2):
+                        self.point_turn_right_at_center()
+
+                elif (self.prev_region > 2):
+                    if (desired_region == 1):
+                        self.point_turn_right_at_center()
+                        turn_sensor = 3
+                    elif (desired_region == 2):
+                        self.point_turn_left_at_center()
+                        turn_sensor = 2
+
+
+            #Moving towards the centre, on the lower level
+            elif (self.current_region < 3):
+                if (self.current_stage > desired_stage): 
+                    if (self.current_region == 1): 
+                        if (self.current_stage != 3): self.turn_right_90()
+                        turn_sensor = 2
+                    elif (self.current_region == 2): 
+                        if (self.current_stage != 3): self.turn_left_90()
+                        turn_sensor = 3
+                #Moving away from the centre 
+                elif (self.current_stage < desired_stage): 
+                    if (self.current_region == 1): 
+                        self.turn_left_90()
+                        turn_sensor = 3
+                    elif (self.current_region == 2): 
+                        self.turn_right_90()
+                        turn_sensor = 2
+
+            if (desired_region == 3): turn_sensor = 2
+            elif (desired_region == 4): turn_sensor = 3
+    
+            count = 0 #Junction counter
+            turn = True #Track if turned recently
+            while True:
+                line_sensors = self.read_sensors() #mid_left, mid_right, front_left, front_right
+
+                if (line_sensors[turn_sensor] > 0.4) and (turn):
+                    count += 1
+                    turn = False
+                    print(f'count: {count}')
+
+    
+                    if (count == stop_count): #At stopping junction
+                        self.stop() #TODO Could also add code to turn into junction, but probs easier to do from calling code as it knows what direction to turn already
+                        self.prev_region = self.current_region
+                        self.prev_stage = self.current_stage
+                        self.current_stage = desired_stage
+                        self.current_region = desired_region
+                        return
+    
+                    elif (stop_count - count == 2) and (desired_stage == 0) and (self.current_region < 3): #At the corners on the way to the centre
+                        if (self.current_region == 1): self.turn_left_90_LF()
+                        elif (self.current_region == 2): self.turn_right_90_LF()
+                        continue
+    
+                    elif (self.current_stage == 0) and (count == 2): #At the corners going away from the centre
+                        if (desired_region == 1): self.turn_right_90_LF()
+                        elif (desired_region == 2): self.turn_left_90_LF()
+                        continue
+    
+                if (line_sensors[turn_sensor] < 0.2):
+                    turn = True # Reset turn 
+    
+                self.follow_line(line_sensors[0], line_sensors[1]) #Normal line following
+
+    
+                sleep(0.01)
+
+
+
+#the navigation code used for the grab test
+    def navigation_grab_test(self, desired_region, desired_stage): #for the lower regions only (currently) --> add check for trafic light for top regions
             self.prev_stage = self.current_stage
             self.front_left_readings = []
             self.front_right_readings = []
@@ -430,7 +546,7 @@ class LF:
             
             elif (desired_region != self.current_region) and (self.current_region != 0):
                 prev_region = self.current_region
-                self.navigation(0, 0) #return to the start, before then line following out again
+                self.navigation_grab_test(0, 0) #return to the start, before then line following out again
                 if (prev_region == 1): self.point_turn_left_at_center()
                 elif (prev_region == 2): self.point_turn_right_at_center()
                 self.prev_stage = 0
@@ -511,6 +627,8 @@ class LF:
 
     
                 sleep(0.01)
+
+
 
     def aligning(self):
         if (self.current_region == 1 or self.current_region == 4): #Far Left Bay or Ramp Right Bay
