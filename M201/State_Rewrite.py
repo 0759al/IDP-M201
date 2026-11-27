@@ -97,12 +97,53 @@ class LF:
         else: self.Orange_LED.value(0)
 
 
+
+    def navigation_test(self):
+        self.navigation(3,3)
+        sleep(1)
+        self.turn_right_180_LF()
+        self.navigation(1,3)
+        sleep(1)
+        self.turn_right_180_LF()
+        sleep(1)
+        self.navigation(2,1)
+        sleep(1)
+        
+
     '''
 
     Movement Functions
 
     '''
 
+    def tight_left_LF(self):
+        self.reset_running_average()
+        
+        self.R_Motor.Forward(65)
+        self.L_Motor.Reverse(5)
+        time = 0
+        turning = True
+        for x in range(500):
+            mid_left, mid_right, front_left, front_right = self.read_sensors()
+            time += 0.01
+            if (mid_left < 0.4) and (time > 1):
+                self.L_Motor.Forward(30)
+                turning = False
+            if (turning == False and mid_left > 0.6):
+                self.follow_line(mid_left, mid_right)
+            sleep(0.01)
+            
+        '''
+        for x in range(500):
+            mid_left, mid_right, front_left, front_right = self.read_sensors()
+            time += 0.01
+            if (mid_left < 0.4) and (time > 1.5) and (turning):
+                turning = False
+            if (turning == False and mid_left < 0.4):
+                self.follow_line(mid_left, mid_right)
+            sleep(0.01)
+            '''
+        
 
     def forward(self):
         self.L_Motor.Forward(80)
@@ -290,9 +331,10 @@ class LF:
         light = False
         # Placeholder for traffic light detection logic
         # This function should return True if the light is green, False otherwise
+        readings = [1, 1, 1, 1, 1]
         while True:
-            reading = self.Traffic_Light_Sensor.value()
-            if reading == 0:
+            reading = self.moving_average(self.Traffic_Light_Sensor, readings, 5)
+            if reading < 0.1:
                 light = True
                 break
             sleep(0.5)
@@ -422,20 +464,23 @@ class LF:
             self.reset_running_average()
 
             #Initial checks
-            if (desired_region == 0) or (desired_stage == 0): #The start is the only place where either stage or region is zero, therefore both must be zero to find a valid state
-                desired_region = 0
-                desired_stage = 0 
+            
 
             if (desired_stage == self.current_stage) and (desired_region == self.current_region): #agv is where it wants to be
                 return 
             
-            if (desired_region != self.current_region) and (self.current_region != 0):
+            if (desired_region == 0) or (desired_stage == 0): #The start is the only place where either stage or region is zero, therefore both must be zero to find a valid state
+                desired_region = 0
+                desired_stage = 0 
+            
+            elif (desired_region != self.current_region) and (self.current_region != 0):
                 self.navigation(0, 0) #return to the start, before then line following out again
                 self.prev_stage = 0
 
 
             print(f'Current Region: {self.current_region}, Desired Region: {desired_region}')
             print(f'Current Stage: {self.current_stage}, Desired Stage: {desired_stage}')
+            print(f'Previous Region: {self.prev_region}, Previous Stage: {self.prev_stage}') 
 
             #Find number of junctions to stop at
             if (desired_region > 2): stop_count = 2 #+1 for boundary of the start square, then the stopping line
@@ -456,12 +501,20 @@ class LF:
                         turn_sensor = 2
 
                 elif (self.prev_region == 1):
+                    turn_sensor = 2
                     if (desired_region > 2):
                         self.point_turn_left_at_center()
+                    elif (desired_region == 2):
+                        self.forward()
+                        sleep(0.5)
 
                 elif (self.prev_region == 2):
+                    turn_sensor = 3
                     if (desired_region > 2):
                         self.point_turn_right_at_center()
+                    elif (desired_region == 1):
+                        self.forward()
+                        sleep(0.5)
 
                 elif (self.prev_region > 2):
                     if (desired_region == 1):
@@ -495,6 +548,7 @@ class LF:
     
             count = 0 #Junction counter
             turn = True #Track if turned recently
+            self.reset_running_average()
             while True:
                 line_sensors = self.read_sensors() #mid_left, mid_right, front_left, front_right
 
@@ -526,8 +580,6 @@ class LF:
                     turn = True # Reset turn 
     
                 self.follow_line(line_sensors[0], line_sensors[1]) #Normal line following
-
-    
                 sleep(0.01)
 
 
@@ -800,6 +852,8 @@ class LF:
         #when find a box, grab it
         #check the polarity of the box, and set box_polarity variable
         pass
+
+
 
 
 
