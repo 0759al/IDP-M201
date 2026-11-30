@@ -65,7 +65,8 @@ class LF:
         self.stop_button = Pin(22, Pin.IN)
         self.stop_button.irq(handler=self.button_handler, trigger=Pin.IRQ_FALLING)
 
-        self.servo = Servo(Pin(15))
+        self.servo_grabber = Servo(Pin(15))
+        self.servo_lifter = Servo(Pin(13))
         self.hall_sensor = ADC(Pin(28))
         
         self.Orange_LED = Pin(11, Pin.OUT)
@@ -232,15 +233,15 @@ class LF:
 
     
     def grab_box(self):
-        self.servo.set_angle(110)
+        self.servo_grabber.set_angle(110)
         sleep(0.5)
-        self.servo.set_angle(68)
+        self.servo_grabber.set_angle(68)
         
 
     def release_box(self):
-        self.servo.set_angle(68)
+        self.servo_grabber.set_angle(68)
         sleep(0.5)
-        self.servo.set_angle(110)
+        self.servo_grabber.set_angle(110)
 
     def point_turn_left_at_center(self):
         self.L_Motor.Forward(80)
@@ -285,6 +286,11 @@ class LF:
         self.L_Motor.Forward(62)
         sleep(2.85)
         self.stop()
+    
+    def lifting_reset(self):
+        self.servo_lifter.set_angle(0)
+    
+    
 
 
     '''
