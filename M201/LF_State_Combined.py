@@ -70,7 +70,7 @@ class LF:
         self.stop_button.irq(handler=self.button_handler, trigger=Pin.IRQ_FALLING)
 
         self.servo_grabber = Servo(Pin(15))
-        self.servo_lifter = Servo(Pin(18))
+        self.servo_lifter = Servo(Pin(13))
         self.hall_sensor = ADC(Pin(28))
         
         self.Orange_LED = Pin(11, Pin.OUT)
@@ -97,16 +97,15 @@ class LF:
             
     def flash(self, timer):
         if (self.moving): self.Orange_LED.toggle()
-    
-    def lifting_test(self):
-        self.servo_lifter.set_angle(0)
-        sleep(2)
-        self.servo_lifter.set_angle(20)
-        sleep(2)
-        self.servo_lifter.set_angle(40)
-        sleep(2)
 
-        
+    def lifting_test(self):
+        for i in range (25):
+            self.servo_lifter.set_angle(75+i)
+            sleep(0.05)
+    
+    def lifting_reset(self):
+        self.servo_lifter.set_angle(0)
+       
 
     def navigation_test(self):
         # self.servo.set_angle(85)
@@ -235,7 +234,7 @@ class LF:
     def turn_left_90(self):
         self.L_Motor.Forward(20)
         self.R_Motor.Forward(84)
-        sleep(2.95)
+        sleep(3.05)
         self.stop()
         
     def turn_right_90_LF(self):
@@ -307,7 +306,7 @@ class LF:
         sleep(0.8)
         self.L_Motor.Reverse(60)
         self.R_Motor.Forward(60)
-        sleep(1.95)
+        sleep(2.1)
         self.L_Motor.Reverse(60)
         self.R_Motor.Reverse(60)
         sleep(1.0)
@@ -344,6 +343,24 @@ class LF:
         self.L_Motor.Forward(62)
         sleep(2.85)
         self.stop()
+    def tight_left_LF(self):
+        self.reset_running_average()
+        
+        self.R_Motor.Forward(65)
+        self.L_Motor.Reverse(5)
+        time = 0
+        turning = True
+        for x in range(500):
+            mid_left, mid_right, front_left, front_right = self.read_sensors()
+            time += 0.01
+            
+            if (mid_left < 0.4) and (turning): #and (time > 1.5)
+                turning = False
+            if (turning == False) and (mid_left > 0.4):
+                self.follow_line(mid_left, mid_right)
+            
+            sleep(0.01)
+        #need to turn until mid_right also is on line, then forward for a bit, then exit
         
     def reset_running_average(self):
         self.mid_left_readings = []
@@ -463,7 +480,6 @@ class LF:
 
         #code to move forward, position properly and drop the box
         pass
-    
 
 
 
