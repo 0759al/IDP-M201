@@ -166,17 +166,23 @@ class LF:
         self.moving = False
         self.L_Motor.off()
         self.R_Motor.off()
-
+        
     def turn_right_90(self):
-        self.L_Motor.Forward(83)
-        self.R_Motor.Forward(20)
-        sleep(2.4) 
+        self.forward()
+        sleep(0.15)
+        self.stop()
+        self.L_Motor.Forward(93)
+        self.R_Motor.Forward(0)
+        sleep(1.35)
         self.stop()
         
     def turn_left_90(self):
-        self.L_Motor.Forward(20)
-        self.R_Motor.Forward(84)
-        sleep(2.95)
+        self.forward()
+        sleep(0.15)
+        self.stop()
+        self.L_Motor.Forward(0)
+        self.R_Motor.Forward(93)
+        sleep(1.5)
         self.stop()
         
     def turn_right_90_LF(self):
@@ -230,26 +236,39 @@ class LF:
                 sleep(0.05)
                 self.stop()
                 return
-
+            
+    def turn_test(self):
+        self.point_turn_left_at_center()
+        sleep(2)
+        self.point_turn_right_at_center()
+        sleep(2)
+        self.turn_left_90()
+        sleep(2)
+        self.turn_right_90()
+        sleep(2)
+        self.turn_left_180()
+        sleep(2)
     
     def grab_box(self):
-        self.servo_grabber.set_angle(110)
+        return
+        #self.servo_grabber.set_angle(100)
         sleep(0.5)
-        self.servo_grabber.set_angle(68)
+        self.servo_grabber.set_angle(70)
         
 
     def release_box(self):
-        self.servo_grabber.set_angle(68)
+        return
+        #self.servo_grabber.set_angle(68)
         sleep(0.5)
-        self.servo_grabber.set_angle(110)
+        self.servo_grabber.set_angle(100)
 
     def point_turn_left_at_center(self):
         self.L_Motor.Forward(80)
         self.R_Motor.Forward(80)
-        sleep(0.8)
+        sleep(0.6)
         self.L_Motor.Reverse(60)
         self.R_Motor.Forward(60)
-        sleep(1.95)
+        sleep(1.65)
         self.L_Motor.Reverse(60)
         self.R_Motor.Reverse(60)
         sleep(1.0)
@@ -258,10 +277,10 @@ class LF:
     def point_turn_right_at_center(self):
         self.L_Motor.Forward(80)
         self.R_Motor.Forward(80)
-        sleep(0.8)
+        sleep(0.6)
         self.L_Motor.Forward(60)
         self.R_Motor.Reverse(60)
-        sleep(1.35)
+        sleep(1.3)
         self.L_Motor.Reverse(60)
         self.R_Motor.Reverse(60)
         sleep(1)
@@ -278,7 +297,7 @@ class LF:
     def turn_left_180(self):
         self.L_Motor.Reverse(62)
         self.R_Motor.Forward(62)
-        sleep(3.3)
+        sleep(3.0)
         self.stop()
     
     def turn_right_180(self):
@@ -694,7 +713,7 @@ class LF:
         if (self.current_region == 2 or self.current_region == 3): #Far Right Bay or Ramp Left Bay
             self.point_turn_left_at_center()
         elapsed = 0
-        time_dur = 2.75 #change if needing to get closer
+        time_dur = 3.75 #change if needing to get closer
         while elapsed < time_dur:
         
             mid_left, mid_right, front_left, front_right = self.read_sensors()
@@ -706,7 +725,6 @@ class LF:
             
             if (mid_left < 0.5 and mid_right < 0.5):
                 #self.forward()
-                sleep(0.1)
                 self.stop()
                 sleep(0.5)
                 return
@@ -743,14 +761,14 @@ class LF:
         #line-follow until next junction, then stop and turn left/right
 
         if (self.current_region == 1 or self.current_region == 4): #Far Left Bay or Ramp Right Bay
-            self.turn_right_90_LF()
+            self.turn_right_90()
             self.fast_reverse()
             sleep(1.5)
             self.stop()
             right_dir = True
             
         if (self.current_region == 2 or self.current_region == 3): #Far Right Bay or Ramp Left Bay
-            self.turn_left_90_LF()
+            self.turn_left_90()
             self.fast_reverse()
             sleep(1.5)
             self.stop
@@ -776,47 +794,9 @@ class LF:
         
         
 
-    def skip_line(self):
-        '''time = 0
-        while time<3:
-            mid_left, mid_right, front_left, front_right = self.read_sensors()
-            
 
-            self.reverse_line_follow(mid_left, mid_right)
-            
-            sleep(0.01)
-            time+=0.01'''
-        self.reverse()
-        sleep(2)
-    
-        self.stop()
-        self.R_Motor.Forward(60)
-        self.L_Motor.Reverse(60)
-        sleep(0.3)
-        self.reset_running_average()
-        mid_left, mid_right, front_left, front_right = self.read_sensors()
-        while front_left < 0.9:
-            mid_left, mid_right, front_left, front_right = self.read_sensors()
-            sleep(0.01)
-        self.stop()
-        self.forward()
-        sleep(1)
-        self.reset_running_average()
-        mid_left, mid_right, front_left, front_right = self.read_sensors()
-        while front_right < 0.9:
-            mid_left, mid_right, front_left, front_right = self.read_sensors()
-            sleep(0.01)
-        self.stop()
-        self.reset_running_average()
-        mid_left, mid_right, front_left, front_right = self.read_sensors()
-        self.L_Motor.Forward(30)
-        sleep(0.1)
-        while mid_left<0.5 and mid_right<0.5:
-            mid_left, mid_right, front_left, front_right = self.read_sensors()
-            sleep(0.01)
-        self.stop()
-            
-        
+
+
     def hall_sensor_check(self):
         raw_value = self.hall_sensor.read_u16() - 39900
         if raw_value > 1200:
@@ -853,13 +833,12 @@ class LF:
             elif self.box_polarity != 0: #box has been found
                 break
         if self.current_region == 1 or self.current_region == 4:
-            self.tight_left_LF()
-            '''self.fast_reverse()
+            self.fast_reverse()
             sleep(0.5)
             self.turn_left_90()
             self.fast_reverse()
             sleep(0.8)
-            self.stop()'''
+            self.stop()
         if self.current_region == 2 or self.current_region == 3:
             self.fast_reverse()
             sleep(0.5)
@@ -897,9 +876,4 @@ class LF:
         #when find a box, grab it
         #check the polarity of the box, and set box_polarity variable
         pass
-
-
-
-
-
-
+      
