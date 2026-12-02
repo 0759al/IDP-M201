@@ -47,7 +47,7 @@ class LF:
         self.line_count = 0 #how many white lines have been passed
         self.box_polarity = 0 #0 = no box/neutral, 1 = north/left, -1 = south/right
         self.current_region = 0 # 0 = start, 1 = LHS, 2 = RHS, 3 = Top LHS, 4 = Top RHS
-        self.available_regions = [1, 2]
+        self.available_regions = [1, 2, 0]
         self.available_drop_points = [[], [1,2],[1,2],[],[]] #indexed by region, then stage --> only regions 1 and 2 have drop off points
         self.current_stage = 0
         self.prev_stage = 0
@@ -173,7 +173,7 @@ class LF:
         self.stop()
         self.L_Motor.Forward(93)
         self.R_Motor.Forward(0)
-        sleep(1.35)
+        sleep(1.4)
         self.stop()
         
     def turn_left_90(self):
@@ -182,7 +182,7 @@ class LF:
         self.stop()
         self.L_Motor.Forward(0)
         self.R_Motor.Forward(93)
-        sleep(1.7)
+        sleep(1.6)
         self.stop()
         
     def turn_right_90_LF(self):
@@ -219,7 +219,7 @@ class LF:
         
         while True:
             mid_left, mid_right, _, _ = self.read_sensors()
-            if (mid_right > 0):
+            if (mid_right > 0.4):
                 sleep(0.05)
                 self.stop()
                 return
@@ -274,10 +274,10 @@ class LF:
     def point_turn_left_at_center(self):
         self.L_Motor.Forward(80)
         self.R_Motor.Forward(80)
-        sleep(0.6)
+        sleep(0.5)
         self.L_Motor.Reverse(60)
         self.R_Motor.Forward(60)
-        sleep(1.75)
+        sleep(1.7)
         self.L_Motor.Reverse(60)
         self.R_Motor.Reverse(60)
         sleep(0.7)
@@ -306,13 +306,13 @@ class LF:
     def turn_left_180(self):
         self.L_Motor.Reverse(62)
         self.R_Motor.Forward(62)
-        sleep(2.6)
+        sleep(2.65)
         self.stop()
     
     def turn_right_180(self):
         self.R_Motor.Reverse(62)
         self.L_Motor.Forward(62)
-        sleep(2.8)
+        sleep(2.7)
         self.stop()
     
     def lifting_reset(self):
@@ -353,6 +353,8 @@ class LF:
                 # self.drop_box_LHS()
                 self.drop_box_new()
         self.moving = False
+        self.stop()
+        self.navigation(0, 0) #return to start
         self.stop()
         return
         
@@ -428,7 +430,7 @@ class LF:
         self.front_left_readings = []
         self.front_right_readings = []
         self.forward()
-        sleep(0.3)
+        sleep(0.5)
         while True:
             mid_left, mid_right, front_left, front_right = self.read_sensors()
             self.follow_line(mid_left, mid_right)
@@ -720,10 +722,11 @@ class LF:
     def aligning(self):
         if (self.current_region == 1 or self.current_region == 4): #Far Left Bay or Ramp Right Bay
             self.point_turn_right_at_center()
+            time_dur = 2.87
         if (self.current_region == 2 or self.current_region == 3): #Far Right Bay or Ramp Left Bay
             self.point_turn_left_at_center()
+            time_dur = 2.8
         elapsed = 0
-        time_dur = 2.8 #change if needing to get closer
         while elapsed < time_dur:
         
             mid_left, mid_right, front_left, front_right = self.read_sensors()
@@ -874,7 +877,7 @@ class LF:
 
         if turn_at_count == 0:
             self.forward()
-            sleep(0.5)
+            sleep(0.25)
             self.stop()
             sleep(0.5)
            
