@@ -68,7 +68,7 @@ class LF:
             pass
 
         else: #wait for traffic light
-            self.traffic_light();
+            self.traffic_light()
 
 
     def traffic_light(self):
